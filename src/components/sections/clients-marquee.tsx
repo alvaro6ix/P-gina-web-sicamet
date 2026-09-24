@@ -1,19 +1,25 @@
+import type { CSSProperties } from "react";
+import Image from "next/image";
 import { clients } from "@/lib/content";
 import { Container } from "@/components/ui/container";
 
-// Color aproximado de cada marca para dar identidad al carrusel.
-const brandColors: Record<string, string> = {
-  Bayer: "#89D329",
-  Bimbo: "#0033A0",
-  Novartis: "#0460A9",
-  Sigma: "#ED1C24",
-  Barcel: "#E4002B",
-  Rayere: "#C8102E",
-  Silodisa: "#0067B1",
-  Aerobal: "#2E7BFF",
-  "Tía Rosa": "#E5007E",
-};
-
+/**
+ * Carrusel infinito de logos de clientes. Cada logo va recortado sin fondo
+ * (PNG/WebP con transparencia) y conserva SIEMPRE su color de marca: nada de
+ * grayscale, que en logos con letras contorneadas —Barcel, Bimbo— los convierte
+ * en manchas ilegibles.
+ *
+ * Cada marca tiene dos archivos: el original y una variante `-dark` con los
+ * tonos oscuros aclarados, porque los logos navy o negros (Rayere, Silodisa,
+ * Bayer, Aerobal) desaparecen sobre el fondo azul marino del modo oscuro.
+ * El intercambio se hace con `dark:hidden` / `hidden dark:block`, igual que en
+ * el logo de SICAMET.
+ *
+ * La caja fija (`cm-slot`) da a todas las marcas el mismo espacio, y `--cm-scale`
+ * (ver `clients` en content.ts) ajusta la altura de cada logo para igualar su
+ * peso visual: sin eso, un logo apaisado como Rayere aplasta a uno compacto
+ * como el círculo de Bayer.
+ */
 export function ClientsMarquee() {
   const row = [...clients, ...clients];
   return (
@@ -24,15 +30,34 @@ export function ClientsMarquee() {
         </p>
       </Container>
       <div className="group relative mt-8 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-        <div className="animate-marquee flex w-max items-center gap-14 group-hover:[animation-play-state:paused]">
+        <div className="cm-track animate-marquee flex w-max items-center gap-12 group-hover:[animation-play-state:paused] sm:gap-16">
           {row.map((c, i) => (
-            <span
-              key={`${c}-${i}`}
-              style={{ color: brandColors[c] }}
-              className="font-display text-2xl font-bold opacity-80 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 sm:text-3xl"
+            <div
+              key={`${c.slug}-${i}`}
+              className="cm-item cm-slot"
+              style={{ "--cm-scale": c.scale } as CSSProperties}
             >
-              {c}
-            </span>
+              <Image
+                src={`/img/clientes/${c.slug}.webp`}
+                alt={c.name}
+                width={c.width}
+                height={c.height}
+                quality={95}
+                loading="lazy"
+                aria-hidden={i >= clients.length}
+                className="block dark:hidden"
+              />
+              <Image
+                src={`/img/clientes/${c.slug}-dark.webp`}
+                alt={c.name}
+                width={c.width}
+                height={c.height}
+                quality={95}
+                loading="lazy"
+                aria-hidden={i >= clients.length}
+                className="hidden dark:block"
+              />
+            </div>
           ))}
         </div>
       </div>

@@ -8,9 +8,8 @@ import { useGSAP } from "@gsap/react";
 import { BadgeCheck } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { FancyButton } from "@/components/ui/fancy-button";
-import { VaisalaLogo } from "@/components/layout/logo";
 import { site } from "@/lib/content";
-import { HeroVisual } from "./hero-visual";
+import { SiDial } from "./si-dial";
 import { HeroBackdrop } from "./hero-backdrop";
 
 /**
@@ -60,12 +59,15 @@ export function Hero() {
             scrub: true,
           },
         });
+        // OJO: aquí había un parallax (yPercent 16) que empujaba el dial hacia
+        // abajo al hacer scroll y el `overflow-hidden` de la sección le cortaba
+        // la tarjeta de lectura. Se dejó solo un desvanecido, sin desplazar.
         gsap.to(".hero-visual", {
-          yPercent: 16,
+          opacity: 0.35,
           ease: "none",
           scrollTrigger: {
             trigger: root.current,
-            start: "top top",
+            start: "40% top",
             end: "bottom top",
             scrub: true,
           },
@@ -78,7 +80,7 @@ export function Hero() {
   return (
     <section
       ref={root}
-      className="relative flex min-h-screen items-center overflow-hidden pt-28"
+      className="hero-fit relative flex min-h-svh items-center overflow-hidden"
     >
       {/* Fondo: slideshow de imágenes de simulación (detrás de todo) */}
       <HeroBackdrop />
@@ -123,7 +125,7 @@ export function Hero() {
         aria-hidden
       />
 
-      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+      <Container className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         {/* Texto */}
         <div className="hero-content">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -131,15 +133,9 @@ export function Hero() {
               <BadgeCheck className="h-4 w-4 text-success" />
               Acreditado ISO/IEC 17025:2017 · {site.yearsExperience} años
             </div>
-            {/* Sello de partnership oficial — presencia de marca Vaisala */}
-            <div className="hero-badge inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent-soft/40 px-3.5 py-1.5 text-xs font-medium backdrop-blur">
-              <span className="text-accent">Service Partner oficial</span>
-              <span className="h-3.5 w-px bg-accent/30" />
-              <VaisalaLogo height={15} />
-            </div>
           </div>
 
-          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="hero-title mt-7 font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-[3.9rem] lg:text-7xl">
             <span className="block overflow-hidden">
               <span className="hero-line block">Metrología que</span>
             </span>
@@ -154,7 +150,7 @@ export function Hero() {
             médico. Único partner de Vaisala en México.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="hero-actions mt-7 flex flex-wrap items-center gap-4">
             <span className="hero-cta">
               <FancyButton
                 href="/contacto"
@@ -167,7 +163,7 @@ export function Hero() {
             </span>
           </div>
 
-          <dl className="mt-12 grid max-w-md grid-cols-3 gap-6">
+          <dl className="hero-stats mt-8 grid max-w-md grid-cols-3 gap-6 lg:mt-10">
             {[
               { v: "12", l: "Acreditaciones EMA" },
               { v: `${site.yearsExperience}+`, l: "Años de experiencia" },
@@ -183,9 +179,9 @@ export function Hero() {
           </dl>
         </div>
 
-        {/* Visual: panel de instrumentos interactivo */}
-        <div className="hero-visual relative mx-auto aspect-square w-full max-w-md">
-          <HeroVisual />
+        {/* Visual: dial giratorio de las 7 unidades base del SI */}
+        <div className="hero-visual relative mx-auto w-full max-w-md lg:max-w-[34rem]">
+          <SiDial />
         </div>
       </Container>
 

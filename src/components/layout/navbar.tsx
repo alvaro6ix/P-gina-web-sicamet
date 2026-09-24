@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,7 +17,7 @@ import {
   ChevronRight,
   type LucideIcon,
 } from "lucide-react";
-import { navLinks, site, whatsappUrl } from "@/lib/content";
+import { navLinks, whatsappUrl } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Logo, VaisalaLogo } from "./logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -37,6 +37,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -45,7 +46,23 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
+  // Cerrar el menú al navegar. Se hace con el evento del enlace y no con
+  // `useEffect(() => setOpen(false), [pathname])`, que el lint del proyecto
+  // marca como error (setState síncrono dentro de un efecto).
+  const closeMenu = () => setOpen(false);
+
+  // Escape cierra el menú y devuelve el foco al botón que lo abrió: si no, el
+  // foco se queda flotando en un panel que ya no existe.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -62,20 +79,29 @@ export function Navbar() {
       >
         <div className="flex shrink-0 items-center gap-2.5">
           <Logo heightClassName="h-12 lg:h-14" className="shrink-0" />
-          <span className="h-9 w-px shrink-0 bg-border lg:h-11" />
+          <span className="h-9 w-px shrink-0 bg-border lg:h-11" aria-hidden />
           <VaisalaLogo heightClassName="h-11 lg:h-12" className="shrink-0" />
         </div>
 
-        <nav className="hidden items-center gap-0.5 lg:flex">
+        {/* aria-label: la página tiene varias <nav> (esta, la del menú móvil,
+            la migaja y la del pie). Sin etiqueta, el lector de pantalla las
+            anuncia todas como «navegación» y no se distinguen. */}
+        <nav
+          aria-label="Principal"
+          className="hidden items-center gap-0.5 lg:flex"
+        >
           {navLinks.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors",
-                  active ? "text-brand" : "text-foreground/70 hover:text-foreground",
+                  active
+                    ? "text-brand"
+                    : "text-foreground/70 hover:text-foreground",
                 )}
               >
                 {active && (
@@ -94,12 +120,19 @@ export function Navbar() {
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
           <button
+            ref={toggleRef}
             type="button"
-            aria-label="Abrir menú"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={open}
+            aria-controls="menu-movil"
             onClick={() => setOpen((v) => !v)}
             className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card/60 backdrop-blur lg:hidden"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? (
+              <X className="h-5 w-5" aria-hidden />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden />
+            )}
           </button>
         </div>
       </div>
@@ -108,6 +141,8 @@ export function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.nav
+            id="menu-movil"
+            aria-label="Menú móvil"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -126,12 +161,15 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
+                    onClick={closeMenu}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors",
                       active ? "bg-brand/10" : "hover:bg-card",
                     )}
                   >
                     <span
+                      aria-hidden
                       className={cn(
                         "grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors",
                         active
@@ -150,6 +188,7 @@ export function Navbar() {
                       {link.label}
                     </span>
                     <ChevronRight
+                      aria-hidden
                       className={cn(
                         "h-4 w-4 transition-transform group-hover:translate-x-0.5",
                         active ? "text-brand" : "text-muted",

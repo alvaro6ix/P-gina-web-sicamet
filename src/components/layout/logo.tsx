@@ -43,7 +43,6 @@ export function Logo({
         width={size * 2}
         height={size * 2}
         quality={100}
-        priority
         className={cn("hidden w-auto dark:block", heightClassName)}
         style={style}
       />
@@ -71,7 +70,7 @@ export function VaisalaLogo({
     ? { width: "auto" as const }
     : { height, width: "auto" as const };
   return (
-    <span className={cn("inline-flex items-center", className)} aria-label="Vaisala Service Partner">
+    <span className={cn("inline-flex items-center", className)}>
       <Image
         src="/vaisala-light.webp"
         alt="Vaisala Service Partner"

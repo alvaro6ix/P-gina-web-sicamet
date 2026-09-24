@@ -6,8 +6,9 @@ import { Container } from "@/components/ui/container";
 import { WhatsappGlyph } from "@/components/ui/whatsapp-glyph";
 
 export function Footer() {
+  // z-[1] + fondo translúcido: se apoya sobre el fondo aura global sin taparlo
   return (
-    <footer className="relative mt-24 border-t border-border bg-background-soft">
+    <footer className="relative z-[1] mt-24 border-t border-border bg-background-soft/70 backdrop-blur-sm">
       <div className="bg-grid absolute inset-0 opacity-60" aria-hidden />
       <Container className="relative py-8">
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-4">

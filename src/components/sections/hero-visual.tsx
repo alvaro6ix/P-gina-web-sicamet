@@ -75,7 +75,7 @@ function Readout({
       </p>
       <p className="mt-1 font-mono text-[2rem] font-bold leading-none tabular-nums text-foreground">
         {value.toFixed(decimals)}
-        <span className="ml-1 text-sm font-medium text-accent">{unit}</span>
+        <span className="ml-1 text-sm font-medium text-accent-ink">{unit}</span>
       </p>
       <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card-soft px-2 py-0.5 text-[10px] text-muted">
         <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -300,8 +300,8 @@ export function HeroVisual() {
               style={{ animationDelay: `${0.5 + i * 0.08}s` }}
               className={`hv-chip-in inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 on
-                  ? "bg-accent text-white shadow-sm shadow-accent/30"
-                  : "border border-border bg-card text-muted hover:border-accent hover:text-accent"
+                  ? "bg-accent-fill text-white shadow-sm shadow-accent/30"
+                  : "border border-border bg-card text-muted hover:border-accent hover:text-accent-ink"
               }`}
             >
               <MIcon className="h-3.5 w-3.5" />

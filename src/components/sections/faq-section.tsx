@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { faqs } from "@/lib/content";
 import { highlightBrand } from "@/lib/highlight-brand";
 import { Container, SectionHeading } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+
+/** Corte de la lista: mitad y mitad (con 8 preguntas quedan 4 y 4). */
+const half = Math.ceil(faqs.length / 2);
 
 export function FaqSection() {
   const [open, setOpen] = useState<number | null>(0);
@@ -22,42 +24,69 @@ export function FaqSection() {
             </>
           }
         />
-
-        <Reveal className="mx-auto mt-12 max-w-3xl divide-y divide-border rounded-3xl border border-border bg-card/40">
-          {faqs.map((f, i) => {
-            const active = open === i;
-            return (
-              <div key={f.q} className="px-6">
-                <button
-                  onClick={() => setOpen(active ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
-                >
-                  <span className="font-medium">{highlightBrand(f.q)}</span>
-                  <Plus
-                    className={`h-5 w-5 shrink-0 text-brand transition-transform duration-300 ${
-                      active ? "rotate-45" : ""
-                    }`}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {active && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="overflow-hidden"
+        {/* Dos columnas: la lista de 8 preguntas en una sola fila era larguísima.
+            Se parte a la mitad y cada mitad conserva su índice real, para que
+            el acordeón siga abriendo una sola respuesta a la vez. */}
+        <div className="mx-auto mt-12 grid max-w-5xl items-start gap-5 lg:grid-cols-2 lg:gap-7">
+          {[faqs.slice(0, half), faqs.slice(half)].map((col, c) => (
+            <Reveal
+              key={c}
+              className="divide-y divide-border rounded-3xl border border-border bg-card/40"
+            >
+              {col.map((f, k) => {
+                const i = c === 0 ? k : half + k;
+                const active = open === i;
+                return (
+                  <div key={f.q} className="px-6">
+                    <h3>
+                      <button
+                        type="button"
+                        id={`faq-boton-${i}`}
+                        onClick={() => setOpen(active ? null : i)}
+                        aria-expanded={active}
+                        aria-controls={`faq-panel-${i}`}
+                        className="flex w-full items-center justify-between gap-4 py-5 text-left font-medium"
+                      >
+                        <span>{highlightBrand(f.q)}</span>
+                        <Plus
+                          aria-hidden
+                          className={`h-5 w-5 shrink-0 text-brand transition-transform duration-300 ${
+                            active ? "rotate-45" : ""
+                          }`}
+                        />
+                      </button>
+                    </h3>
+                    {/* LAS RESPUESTAS VIVEN SIEMPRE EN EL HTML.
+                        Antes se montaban y desmontaban con AnimatePresence, así
+                        que en el código de la página solo existía la respuesta
+                        abierta: Google veía 1 de 8 y ChatGPT o Perplexity, que
+                        leen el texto renderizado, se quedaban sin las otras 7.
+                        Ahora se ocultan plegando la fila del grid (0fr → 1fr),
+                        que anima igual de suave y conserva el texto rastreable.
+                        `inert` evita que el contenido plegado reciba foco. */}
+                    <div
+                      id={`faq-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`faq-boton-${i}`}
+                      inert={!active}
+                      className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+                      style={{
+                        gridTemplateRows: active ? "1fr" : "0fr",
+                        opacity: active ? 1 : 0,
+                      }}
                     >
-                      <p className="pb-5 text-sm leading-relaxed text-muted">
-                        {highlightBrand(f.a)}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </Reveal>
+                      <div className="overflow-hidden">
+                        <p className="pb-5 text-sm leading-relaxed text-muted">
+                          {highlightBrand(f.a)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </Reveal>
+          ))}
+        </div>
       </Container>
     </section>
   );

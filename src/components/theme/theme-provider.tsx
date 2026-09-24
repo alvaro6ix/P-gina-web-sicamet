@@ -4,8 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
 
@@ -22,6 +21,9 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 /** Script inyectado antes de la hidratación para evitar el "flash" de tema. */
 export const themeInitScript = `
 (function() {
+  // Marca que hay JavaScript vivo. Lo lee globals.css para decidir si esconde
+  // los titulos antes de animarlos: sin JS, se quedan visibles.
+  document.documentElement.classList.add('js');
   try {
     var stored = localStorage.getItem('sicamet-theme');
     var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -31,21 +33,47 @@ export const themeInitScript = `
 })();
 `;
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+/**
+ * El tema REAL vive en la clase `dark` del <html>, que ya puso el script del
+ * <head> antes de hidratar. Se lee con useSyncExternalStore en vez de
+ * `useState("light") + useEffect`, por dos razones:
+ *   1. Con el patron viejo el primer render decia SIEMPRE "light". A quien
+ *      tuviera modo oscuro, el interruptor le aparecia en la posicion
+ *      equivocada (y con la etiqueta equivocada) hasta que hidrataba.
+ *   2. El lint del proyecto marca como ERROR llamar a setState dentro de un
+ *      efecto (renders en cascada).
+ * El snapshot del servidor es "light" porque alli no hay <html> que consultar.
+ */
+const themeStore = {
+  subscribe(onChange: () => void) {
+    const mo = new MutationObserver(onChange);
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => mo.disconnect();
+  },
+  get(): Theme {
+    return document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
+  },
+};
 
-  useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setTheme(isDark ? "dark" : "light");
-  }, []);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore(
+    themeStore.subscribe,
+    themeStore.get,
+    () => "light" as Theme,
+  );
 
   const applyTheme = useCallback((next: Theme) => {
     const root = document.documentElement;
+    // El MutationObserver de arriba se encarga de avisarle a React del cambio.
     root.classList.toggle("dark", next === "dark");
     try {
       localStorage.setItem("sicamet-theme", next);
     } catch {}
-    setTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -63,28 +91,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     // flushSync aplica el cambio de tema de forma síncrona dentro del callback
     // para que el snapshot sea limpio y la transición NO se salte.
-    const transition = document.startViewTransition(() => {
+    //
+    // Y esto es TODO el JavaScript que lleva la animación. El reveal
+    // ("circle with blur") vive entero en globals.css, sobre los
+    // pseudo-elementos ::view-transition-*. Antes aquí había un
+    // `documentElement.animate()` con un `clipPath` circular: además de
+    // duplicar la lógica en dos sitios, el borde salía duro y la animación
+    // no arrancaba hasta que resolvía `transition.ready` —un salto visible
+    // en móvil, donde ese primer frame es el más caro.
+    document.startViewTransition(() => {
       flushSync(() => applyTheme(next));
     });
-
-    // Reveal circular desde la esquina superior izquierda, en ambos sentidos.
-    transition.ready
-      .then(() => {
-        const endRadius = Math.hypot(window.innerWidth, window.innerHeight);
-        document.documentElement.animate(
-          {
-            clipPath: ["circle(0px at 0% 0%)", `circle(${endRadius}px at 0% 0%)`],
-          },
-          {
-            duration: 550,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      })
-      .catch(() => {
-        /* la transición pudo saltarse (cambios rápidos); se ignora */
-      });
   }, [theme, applyTheme]);
 
   return (

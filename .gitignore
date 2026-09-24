@@ -42,3 +42,8 @@ next-env.d.ts
 
 # Registros de conversaciones del chatbot
 logs/
+
+# Originales de cámara (materia prima de scripts/process-photos.cjs).
+# No se despliegan: la web sólo usa las versiones optimizadas de public/.
+# Guárdalos aparte con respaldo propio.
+assets/

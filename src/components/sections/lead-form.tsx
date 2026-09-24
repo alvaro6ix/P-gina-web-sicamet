@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,13 +13,27 @@ type Field = {
   full?: boolean;
   textarea?: boolean;
   placeholder?: string;
+  /** Token de autocompletado del navegador (WCAG 1.3.5). */
+  autoComplete?: string;
 };
 
+/**
+ * `autoComplete` no es un adorno: es lo que permite al navegador rellenar el
+ * formulario con los datos guardados del usuario. Sin él, quien tiene una
+ * discapacidad motriz o cognitiva debe teclear nombre, correo y teléfono a mano
+ * en cada visita. Es criterio AA de la WCAG (1.3.5).
+ */
 const baseFields: Field[] = [
-  { name: "name", label: "Nombre completo", required: true },
-  { name: "email", label: "Correo electrónico", type: "email", required: true },
-  { name: "phone", label: "Teléfono", type: "tel" },
-  { name: "company", label: "Empresa" },
+  { name: "name", label: "Nombre completo", required: true, autoComplete: "name" },
+  {
+    name: "email",
+    label: "Correo electrónico",
+    type: "email",
+    required: true,
+    autoComplete: "email",
+  },
+  { name: "phone", label: "Teléfono", type: "tel", autoComplete: "tel" },
+  { name: "company", label: "Empresa", autoComplete: "organization" },
 ];
 
 /** Formulario reutilizable para Contacto y Centro de Quejas. */
@@ -121,10 +136,19 @@ export function LeadForm({
 
   if (status === "ok") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-3xl border border-brand/30 bg-brand/5 p-10 text-center">
-        <CheckCircle2 className="h-14 w-14 text-brand" />
+      // role="status" + autoFocus: el formulario desaparece al enviarse. Sin
+      // esto el foco caía al <body> y el lector de pantalla no anunciaba que el
+      // mensaje se había enviado — el usuario no sabía si había funcionado.
+      <div
+        role="status"
+        tabIndex={-1}
+        autoFocus
+        className="flex flex-col items-center gap-4 rounded-3xl border border-brand/30 bg-brand/5 p-10 text-center"
+      >
+        <CheckCircle2 className="h-14 w-14 text-brand" aria-hidden />
         <p className="max-w-sm text-pretty text-muted">{feedback}</p>
         <button
+          type="button"
           onClick={() => {
             setStatus("idle");
             setCaseType("");
@@ -215,6 +239,7 @@ export function LeadForm({
           required: true,
           full: true,
           textarea: true,
+          autoComplete: "off",
         }}
       />
 
@@ -223,8 +248,16 @@ export function LeadForm({
         style={{ "--reveal-delay": "0.5s" } as CSSProperties}
         className="sm:col-span-2"
       >
+        {/* role="alert": el mensaje de error aparece DESPUÉS de pulsar enviar;
+            sin esta marca el lector de pantalla no lo lee y el usuario se queda
+            esperando una confirmación que nunca llega. */}
+        <p role="alert" aria-live="assertive" className="sr-only-text">
+          {status === "error" ? feedback : ""}
+        </p>
         {status === "error" && (
-          <p className="mb-3 text-sm text-red-500">{feedback}</p>
+          <p className="mb-3 text-sm text-red-600 dark:text-red-400" aria-hidden>
+            {feedback}
+          </p>
         )}
         <button
           type="submit"
@@ -235,9 +268,9 @@ export function LeadForm({
         </button>
         <p className="mt-3 text-xs text-muted">
           Al enviar aceptas nuestro{" "}
-          <a href="/aviso-de-privacidad" className="text-brand hover:underline">
+          <Link href="/aviso-de-privacidad" className="text-brand hover:underline">
             Aviso de Privacidad
-          </a>
+          </Link>
           .
         </p>
       </div>
@@ -256,7 +289,13 @@ function FieldInput({ field, index = 0 }: { field: Field; index?: number }) {
     >
       <span className="mb-1.5 block text-sm font-medium">
         {field.label}
-        {field.required && <span className="text-brand"> *</span>}
+        {/* El asterisco es señal visual; quien no ve la pantalla se entera por
+            el `required` del campo, que el lector anuncia como «obligatorio». */}
+        {field.required && (
+          <span className="text-brand" aria-hidden>
+            {" *"}
+          </span>
+        )}
       </span>
       {field.textarea ? (
         <textarea
@@ -264,6 +303,7 @@ function FieldInput({ field, index = 0 }: { field: Field; index?: number }) {
           required={field.required}
           rows={5}
           placeholder={field.placeholder}
+          autoComplete={field.autoComplete}
           className={cn(cls, "resize-none")}
         />
       ) : (
@@ -272,6 +312,7 @@ function FieldInput({ field, index = 0 }: { field: Field; index?: number }) {
           type={field.type || "text"}
           required={field.required}
           placeholder={field.placeholder}
+          autoComplete={field.autoComplete}
           className={cls}
         />
       )}

@@ -62,6 +62,8 @@ export function Chatbot() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -69,6 +71,33 @@ export function Chatbot() {
       behavior: "smooth",
     });
   }, [messages, loading]);
+
+  /**
+   * Manejo de foco del panel. Sin esto, quien navega con teclado abria el chat
+   * y el foco se quedaba en el boton flotante: habia que tabular por TODA la
+   * pagina para llegar al campo de texto, y al cerrar el panel el foco caia al
+   * <body> (el lector de pantalla anunciaba "documento en blanco").
+   */
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus();
+      return;
+    }
+    // Al cerrar solo devolvemos el foco si el chat lo tenia; si el usuario ya
+    // se movio a otra parte de la pagina, no se lo arrebatamos.
+    const el = document.activeElement;
+    if (!el || el === document.body) launcherRef.current?.focus();
+  }, [open]);
+
+  // Escape cierra el chat, como cualquier dialogo.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   async function send(text: string) {
     const content = text.trim();
@@ -119,8 +148,13 @@ export function Chatbot() {
     <>
       {/* Botón lanzador: loader gooey + robot blanco */}
       <motion.button
+        ref={launcherRef}
         type="button"
-        aria-label="Abrir asistente virtual"
+        aria-label={
+          open ? "Cerrar asistente virtual" : "Abrir asistente virtual"
+        }
+        aria-expanded={open}
+        aria-controls="panel-chat"
         onClick={() => setOpen((v) => !v)}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.95 }}
@@ -161,6 +195,9 @@ export function Chatbot() {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="panel-chat"
+            role="dialog"
+            aria-label="Asistente virtual de SICAMET"
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -169,7 +206,10 @@ export function Chatbot() {
           >
             {/* Header */}
             <div className="flex items-center gap-3 border-b border-border bg-brand-soft p-4">
-              <div className="relative grid h-10 w-10 place-items-center rounded-full bg-brand text-white">
+              <div
+                aria-hidden
+                className="relative grid h-10 w-10 place-items-center rounded-full bg-brand text-white"
+              >
                 <Bot className="h-5 w-5" />
                 <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-green-400" />
               </div>
@@ -177,14 +217,22 @@ export function Chatbot() {
                 <p className="text-sm font-semibold">Asistente de SICAMET</p>
                 <p className="text-xs text-muted">En línea</p>
               </div>
-              <Sparkles className="ml-auto h-4 w-4 text-brand" />
+              <Sparkles className="ml-auto h-4 w-4 text-brand" aria-hidden />
             </div>
 
             {/* Mensajes — data-lenis-prevent: que el smooth-scroll global
                 no capture la rueda del mouse dentro del chat */}
+            {/* aria-live: sin esto el lector de pantalla no anunciaba NADA de
+                lo que respondia el bot; el usuario escribia y no se enteraba de
+                que habia llegado una respuesta. `polite` espera a que termine
+                de hablar en vez de interrumpir. */}
             <div
               ref={scrollRef}
               data-lenis-prevent
+              role="log"
+              aria-live="polite"
+              aria-label="Conversación"
+              tabIndex={0}
               className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
             >
               {messages.map((m, i) => (
@@ -234,7 +282,11 @@ export function Chatbot() {
 
               {loading && (
                 <div className="flex justify-start">
-                  <div className="flex gap-1 rounded-2xl rounded-bl-sm bg-card px-4 py-3 ring-1 ring-border">
+                  <span className="sr-only-text">Escribiendo respuesta…</span>
+                  <div
+                    aria-hidden
+                    className="flex gap-1 rounded-2xl rounded-bl-sm bg-card px-4 py-3 ring-1 ring-border"
+                  >
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
@@ -251,6 +303,7 @@ export function Chatbot() {
                   {SUGGESTIONS.map((s) => (
                     <button
                       key={s}
+                      type="button"
                       onClick={() => send(s)}
                       className="rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs text-muted transition-colors hover:border-brand hover:text-brand"
                     >
@@ -269,19 +322,27 @@ export function Chatbot() {
               }}
               className="flex items-center gap-2 border-t border-border p-3"
             >
+              {/* Un placeholder NO es una etiqueta: desaparece al escribir y
+                  varios lectores de pantalla no lo anuncian. */}
+              <label htmlFor="chat-input" className="sr-only-text">
+                Escribe tu mensaje para el asistente
+              </label>
               <input
+                id="chat-input"
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Escribe tu mensaje…"
+                autoComplete="off"
                 className="flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm outline-none transition-colors focus:border-brand"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                aria-label="Enviar"
+                aria-label="Enviar mensaje"
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white transition-transform hover:scale-105 disabled:opacity-40"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden />
               </button>
             </form>
           </motion.div>

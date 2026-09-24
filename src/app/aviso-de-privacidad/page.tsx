@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/layout/page-hero";
 import { Container } from "@/components/ui/container";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Aviso de Privacidad",
   description:
     "Aviso de privacidad de SICAMET conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
-  alternates: { canonical: "/aviso-de-privacidad" },
+  path: "/aviso-de-privacidad",
   robots: { index: false, follow: true },
-};
+});
 
 export default function AvisoPrivacidadPage() {
   return (

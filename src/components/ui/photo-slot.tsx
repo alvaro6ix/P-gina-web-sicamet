@@ -26,6 +26,8 @@ export function PhotoSlot({
   if (src) {
     return (
       <div
+        role="img"
+        aria-label={label}
         className={cn(
           "photo-slot relative h-full w-full overflow-hidden rounded-3xl border border-border",
           className,
@@ -41,7 +43,10 @@ export function PhotoSlot({
         <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">
           Simulación
         </span>
-        <span className="absolute bottom-3 left-4 right-4 text-sm font-semibold text-white drop-shadow">
+        <span
+          aria-hidden
+          className="absolute bottom-3 left-4 right-4 text-sm font-semibold text-white drop-shadow"
+        >
           {label}
         </span>
       </div>

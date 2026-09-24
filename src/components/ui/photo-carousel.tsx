@@ -52,8 +52,15 @@ export function PhotoCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
+      {/* `overflow: clip` NO es decorativo: las diapositivas de fuera de escena
+          siguen con `opacity: 0` —no `display: none`, para que la transición
+          corra— y su `translateX(d * 60%)` las manda hasta ~200 px más allá del
+          borde. Sin recorte eso alarga el documento y en el móvil la página se
+          deslizaba en horizontal mostrando fondo vacío. `clip` (no `hidden`)
+          para no crear un contenedor de scroll, y `overflow-clip-margin` deja
+          respirar la sombra y el asomo de las vecinas. */}
       <div
-        className="relative mx-auto h-60 w-full max-w-2xl sm:h-72"
+        className="relative mx-auto h-60 w-full max-w-2xl [overflow:clip] [overflow-clip-margin:1.5rem] sm:h-72"
         style={{ perspective: "1400px" }}
       >
         {SLIDES.map((s, idx) => {

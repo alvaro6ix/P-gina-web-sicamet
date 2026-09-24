@@ -9,11 +9,16 @@
    TOKENS — Azul dominante + Naranja Vaisala de acento (#fb6432)
    =========================================================== */
 :root {
-  --background: #eef3fa;
-  --background-soft: #e4ebf5;
+  /* Fondo BLANCO (ago 2026): Álvaro descartó el aura azulada "Ocean Pearl" en
+     modo claro. Las capas `.aura-layer--light` están apagadas; el modo oscuro
+     conserva su aura ("Cobalt Dream"). */
+  --background: #ffffff;
+  --background-soft: #f7f9fc;
   --foreground: #0a1a2f;
-  --card: #ffffff;
-  --card-soft: #f4f7fc;
+  /* Con la página en blanco, la tarjeta se distingue con un gris de papel
+     apenas perceptible (si fuera #fff se perdería contra el fondo). */
+  --card: #f8fafc;
+  --card-soft: #eef2f7;
   --card-foreground: #0a1a2f;
   --muted: #51617a;
   --border: #cbd7e8;
@@ -31,6 +36,16 @@
   --accent: #fb6432; /* Ember Orange (acento Vaisala) */
   --accent-strong: #e4561f;
   --accent-soft: #ffe7dc;
+  /* CONTRASTE: #fb6432 sobre blanco da 3.01:1. Alcanza para titulares grandes
+     (AA exige 3:1 a partir de 24px o 19px en negrita) pero NO para texto chico,
+     que necesita 4.5:1. --accent-ink es el mismo naranja oscurecido: 5.3:1
+     sobre blanco y 4.7:1 sobre --card-soft (el fondo mas claro donde se usa),
+     asi que pasa AA en cualquier tarjeta del sitio. Es el token para rotulos,
+     cifras y enlaces pequenios.
+     --accent-fill es el RELLENO de los botones naranjas: con #fb6432 el texto
+     blanco encima quedaba en 3.01:1 (reprobado); con #b83c12 sube a 5.69:1. */
+  --accent-ink: #b8471c;
+  --accent-fill: #b83c12;
 
   --ring: #1456c9;
   --grid: rgba(20, 86, 201, 0.08);
@@ -40,8 +55,11 @@
 }
 
 .dark {
-  --background: #060b16;
-  --background-soft: #0a1322;
+  /* Base oscura del fondo "aura" (Cobalt Dream). Ídem: vive en el <body>.
+     Azul marino profundo en vez del #100e0b de la spec (negro cálido, que se
+     leía gris); así las nebulosas azules asientan sobre azul. */
+  --background: #050d1f;
+  --background-soft: #091730;
   --foreground: #e8eefb;
   --card: #0d1626;
   --card-soft: #111d31;
@@ -62,6 +80,11 @@
   --accent: #ff7a4d; /* Ember Orange (acento Vaisala, +brillo en oscuro) */
   --accent-strong: #ff9670;
   --accent-soft: #3a1d12;
+  /* En oscuro el naranja claro YA contrasta de sobra con el fondo (7.5:1), asi
+     que --accent-ink es el mismo. El relleno si cambia: blanco sobre #ff7a4d
+     da 2.58:1, y aqui el naranja es el fondo, no el texto. */
+  --accent-ink: #ff7a4d;
+  --accent-fill: #c2410c;
 
   --ring: #3b86f7;
   --grid: rgba(59, 134, 247, 0.09);
@@ -89,6 +112,8 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-fill: var(--accent-fill);
   --color-success: #16a34a;
   --color-ring: var(--ring);
 
@@ -175,6 +200,311 @@ body {
   border: 2px solid var(--background-soft);
 }
 
+
+/* ===========================================================
+   FOCO VISIBLE — WCAG 2.4.7 (nivel AA)
+   El sitio no tenia NINGUNA regla de foco y ademas .ubtn hacia
+   `outline: none`, asi que quien navega con Tab (o con lector de
+   pantalla) no podia saber donde estaba parado en ningun boton ni
+   enlace del sitio. Se usa :focus-visible para que el anillo salga
+   con el teclado y NO al hacer clic con el raton.
+   =========================================================== */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* Sobre relleno azul o naranja el anillo azul se pierde: ahi va blanco
+   con una sombra oscura detras, que se ve sobre cualquier color. */
+.ubtn:focus-visible,
+.bg-brand:focus-visible,
+.bg-accent:focus-visible,
+.bg-accent-fill:focus-visible,
+[class*="bg-brand"]:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.dark :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ===========================================================
+   SALTAR AL CONTENIDO — WCAG 2.4.1 (bloques repetidos)
+   Sin esto, quien navega con teclado tiene que pasar por los 7
+   enlaces del menu en CADA pagina antes de llegar al texto.
+   Solo aparece al recibir foco.
+   =========================================================== */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 200;
+  transform: translate(-50%, -140%);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0 0 0.9rem 0.9rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+/* Texto solo para lectores de pantalla (encabezados de contexto que no
+   deben verse, pero que si deben existir en la jerarquia). */
+.sr-only-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===========================================================
+   TITULARES ANIMADOS — sin JS deben verse igual
+   HeadingReveal ponia `opacity: 0` en el HTML del servidor y solo lo
+   quitaba tras hidratar. Si el JS falla (o el rastreador no lo ejecuta)
+   TODOS los titulos del sitio quedaban invisibles. Ahora el estado
+   oculto lo pone el CSS y SOLO cuando la clase `js` confirma que hay
+   JavaScript vivo (la agrega el script del <head>).
+   =========================================================== */
+.js [data-heading-reveal] .hr-word,
+.js [data-heading-reveal][data-heading-block] {
+  opacity: 0;
+  transform: translateY(var(--hr-y, 110%));
+  transition:
+    opacity 0.7s ease-out var(--hr-delay, 0s),
+    transform 0.7s ease-out var(--hr-delay, 0s);
+}
+.js [data-heading-reveal][data-in] .hr-word,
+.js [data-heading-reveal][data-heading-block][data-in] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-heading-reveal] .hr-word,
+  .js [data-heading-reveal][data-heading-block] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ===========================================================
+   AURA BACKGROUND — fondo atmosférico global
+   Claro: "Ocean Pearl" · Oscuro: "Cobalt Dream"
+
+   REGLAS QUE NO SE PUEDEN ROMPER:
+   1. El color base (#ffffff / #050d1f) va en el <body> vía --background.
+      NUNCA en .aura-bg: las capas se mezclan con lo que hay DETRÁS.
+   2. .aura-bg no debe crear contexto de apilamiento (nada de z-index,
+      transform, filter u opacity en el contenedor) o el blend se aísla.
+   3. El contenido se eleva con `relative z-[1]` (ver layout.tsx).
+   Ajuste fino: bajar --aura-opacity si el fondo se siente muy cargado.
+   =========================================================== */
+.aura-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* SIN background-color y SIN z-index a propósito. */
+}
+
+.aura-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* Alternancia por tema (la clase .dark vive en <html>)
+   El aura CLARA queda apagada: el fondo en modo claro es blanco liso. */
+.aura-layer--light {
+  display: none;
+}
+.aura-layer--dark {
+  display: none;
+}
+.dark .aura-layer--light {
+  display: none;
+}
+.dark .aura-layer--dark {
+  display: block;
+}
+
+/* ---------- Modo claro: Ocean Pearl ----------
+   Las dos capas se desbordan un poco: son degradados que terminan en color
+   sólido y, sin ese margen, el blur muestrea transparencia y deja halo. */
+.aura-light-1,
+.aura-light-2 {
+  inset: -10%;
+  mix-blend-mode: multiply;
+  filter: blur(90px);
+  opacity: var(--aura-opacity, 1);
+}
+.aura-light-1 {
+  background: linear-gradient(
+    rgba(0, 0, 0, 0) 0%,
+    rgba(178, 235, 242, 0.12) 28%,
+    rgb(186, 185, 187) 18%,
+    rgb(77, 182, 200) 68%,
+    rgb(45, 100, 130) 100%
+  );
+}
+.aura-light-2 {
+  background: linear-gradient(
+    rgba(0, 0, 0, 0) 0%,
+    rgba(2, 37, 141, 0.22) 34%,
+    rgb(255, 255, 255) 66%,
+    rgb(77, 182, 200) 82%,
+    rgb(45, 100, 130) 100%
+  );
+}
+
+/* ---------- Modo oscuro: Cobalt Dream ----------
+   Aquí inset:0 a propósito: los cuatro degradados acaban en transparente (no
+   hay halo que corregir) y la posición de cada nebulosa es geometría exacta. */
+.aura-dark-1,
+.aura-dark-2,
+.aura-dark-3,
+.aura-dark-4 {
+  mix-blend-mode: screen;
+  opacity: var(--aura-opacity, 1);
+}
+.aura-dark-1 {
+  background: radial-gradient(
+    ellipse 42% 48% at 30% 40%,
+    rgba(37, 99, 235, 0.85) 0%,
+    transparent 65%
+  );
+  filter: blur(138px);
+}
+.aura-dark-2 {
+  background: radial-gradient(
+    ellipse 38% 42% at 70% 50%,
+    rgba(16, 70, 218, 0.7) 0%,
+    transparent 60%
+  );
+  filter: blur(125px);
+}
+.aura-dark-3 {
+  background: radial-gradient(
+    ellipse 28% 32% at 55% 75%,
+    rgba(59, 130, 246, 0.5) 0%,
+    transparent 55%
+  );
+  filter: blur(113px);
+}
+.aura-dark-4 {
+  background: radial-gradient(
+    ellipse 18% 20% at 20% 25%,
+    rgba(96, 165, 250, 0.3) 0%,
+    transparent 50%
+  );
+  filter: blur(88px);
+}
+
+/* Blur ampliado en escritorio (según la spec de cada degradado) */
+@media (min-width: 768px) {
+  .aura-light-1,
+  .aura-light-2 {
+    filter: blur(130px);
+  }
+  .aura-dark-1 {
+    filter: blur(198px);
+  }
+  .aura-dark-2 {
+    filter: blur(180px);
+  }
+  .aura-dark-3 {
+    filter: blur(162px);
+  }
+  .aura-dark-4 {
+    filter: blur(126px);
+  }
+}
+
+/* ===========================================================
+   CARRUSEL DE CLIENTES — logos recortados sin fondo, a todo color
+   El intercambio claro/oscuro lo hace clients-marquee.tsx con dos
+   archivos por marca; aquí sólo va la caja, el reposo y el hover.
+   =========================================================== */
+.cm-slot {
+  --cm-base: 2.75rem; /* altura de referencia; cada logo la corrige con --cm-scale */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.75rem;
+  width: 9rem;
+  flex: none;
+}
+@media (min-width: 640px) {
+  .cm-slot {
+    --cm-base: 3.25rem;
+    height: 4.5rem;
+    width: 11rem;
+  }
+}
+.cm-slot img {
+  height: calc(var(--cm-base) * var(--cm-scale, 1));
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.cm-item {
+  opacity: 0.9;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease, filter 0.35s ease;
+  will-change: transform;
+}
+.cm-item:hover {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.08);
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.18));
+}
+.dark .cm-item:hover {
+  filter: drop-shadow(0 8px 22px rgb(0 0 0 / 0.5));
+}
+/* Al enfocar una marca, las demás se atenúan (el marquee ya se pausa) */
+.cm-track:hover .cm-item:not(:hover) {
+  opacity: 0.3;
+  filter: saturate(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-item,
+  .cm-item:hover {
+    transform: none;
+  }
+}
+
+/* ===========================================================
+   MODO OSCURO — el texto azul se pierde sobre el fondo azul marino.
+   Paleta oscura: NARANJA (acento/acciones) + azul (fondos/rellenos)
+   + blanco (texto) + gris (secundario). Estos overrides cambian sólo
+   el color de TEXTO, no los rellenos `bg-brand`, para no perder el azul.
+   =========================================================== */
+.dark .text-brand,
+.dark .text-gradient {
+  color: var(--accent);
+}
+.dark [class~="hover:text-brand"]:hover,
+.dark [class~="group-hover:text-brand"]:hover,
+.dark .group:hover [class~="group-hover:text-brand"] {
+  color: var(--accent);
+}
+
 /* ===========================================================
    UTILIDADES (sin gradientes en texto/fondos)
    =========================================================== */
@@ -188,13 +518,19 @@ body {
   color: var(--accent);
 }
 
+/* Tarjeta principal. Antes era 100% opaca y se veía como un bloque blanco
+   plano junto a las que usan bg-card/50 o .glass; ahora deja pasar un poco
+   del fondo aura y lleva blur, así todas las tarjetas leen igual.
+   Ajuste fino: --surface-alpha (100% = opaca como antes). */
 .surface {
-  background: var(--card);
+  background: color-mix(in oklab, var(--card) var(--surface-alpha, 85%), transparent);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
 }
 .surface-soft {
-  background: var(--card-soft);
+  background: color-mix(in oklab, var(--card-soft) var(--surface-alpha, 85%), transparent);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
 }
 
@@ -386,19 +722,49 @@ body {
 }
 
 /* ===========================================================
-   THEME TOGGLE — reveal circular en AMBOS sentidos (fix)
+   THEME TOGGLE — "circle with blur" (theme-toggle.rdsx.dev)
+
+   El tema nuevo entra por una MÁSCARA circular de borde difuminado que
+   crece desde el centro. La máscara es un `radial-gradient`, no el PNG
+   externo del demo original: mismo borde suave y sin pedir un archivo
+   más (que además tendría que cargar ANTES del primer clic para no
+   estropear la primera animación).
+
+   SOLO se anima el snapshot NUEVO. El viejo se queda quieto debajo
+   (`animation: none`): el cross-fade que el navegador pone por defecto
+   obliga a componer DOS capas del tamaño de la pantalla a la vez, y en
+   móvil eso es justo lo que hacía que el cambio de tema se trabara.
+
+   Todo el movimiento vive aquí: el provider ya no llama a `.animate()`
+   —como dice la página de rdsx, el único JavaScript necesario es
+   `document.startViewTransition(switchTheme)`.
    =========================================================== */
-::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-group(root) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
+  z-index: -1;
 }
-/* el nuevo snapshot SIEMPRE encima => el círculo se ve en ambos sentidos */
-::view-transition-old(root) {
-  z-index: 1;
-}
+
 ::view-transition-new(root) {
-  z-index: 9999;
+  animation: tt-circle-blur 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  mix-blend-mode: normal;
+  z-index: 1;
+  -webkit-mask: radial-gradient(circle, #000 38%, rgba(0, 0, 0, 0) 68%) center /
+    0 0 no-repeat;
+  mask: radial-gradient(circle, #000 38%, rgba(0, 0, 0, 0) 68%) center / 0 0
+    no-repeat;
+}
+
+@keyframes tt-circle-blur {
+  to {
+    -webkit-mask-size: 350vmax 350vmax;
+    mask-size: 350vmax 350vmax;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

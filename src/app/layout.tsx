@@ -10,6 +10,7 @@ import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Preloader } from "@/components/layout/preloader";
+import { AuraBackground } from "@/components/layout/aura-background";
 import { WhatsappFab } from "@/components/layout/whatsapp-fab";
 import { Chatbot } from "@/components/chatbot/chatbot";
 import { OrganizationJsonLd, WebsiteJsonLd } from "@/components/seo/json-ld";
@@ -68,8 +69,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#060912" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#050d1f" },
   ],
 };
 
@@ -86,6 +87,15 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col antialiased">
+        {/* Primer elemento enfocable de la pagina: salta los 7 enlaces del
+            menu, que se repiten en todas las rutas (WCAG 2.4.1). */}
+        <a href="#contenido" className="skip-link">
+          Saltar al contenido
+        </a>
+        {/* Fondo aura global. Va como primer hijo del <body> y SIN z-index
+            para que las capas de blend se compongan contra el color del body;
+            el contenido se eleva con `relative z-[1]`. */}
+        <AuraBackground />
         <ThemeProvider>
           <SmoothScroll>
             <CustomCursor />
@@ -93,7 +103,12 @@ export default function RootLayout({
             <ScrollProgress />
             <Preloader />
             <Navbar />
-            <main className="flex-1">{children}</main>
+            {/* tabIndex -1: el enlace de salto necesita poder MOVER el foco
+                aqui; sin el, el navegador desplaza pero el foco se queda en el
+                menu y el siguiente Tab regresa al principio. */}
+            <main id="contenido" tabIndex={-1} className="relative z-[1] flex-1">
+              {children}
+            </main>
             <Footer />
             <WhatsappFab />
             <Chatbot />

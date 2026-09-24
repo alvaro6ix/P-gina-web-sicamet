@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { contacts, site, whatsappUrl } from "@/lib/content";
@@ -8,20 +9,38 @@ import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { LeadForm } from "@/components/sections/lead-form";
 import { LocationMap } from "@/components/sections/location-map";
-import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import {
+  BreadcrumbJsonLd,
+  WebPageJsonLd,
+} from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contacto",
   description:
     "Contacta a SICAMET para cotizaciones de calibración y calificación. Teléfonos, correos por departamento y ubicación en Toluca, Estado de México.",
-  alternates: { canonical: "/contacto" },
-};
+  path: "/contacto",
+  keywords: [
+    "cotización de calibración",
+    "laboratorio de calibración Toluca",
+    "contacto SICAMET",
+  ],
+});
 
 export default function ContactoPage() {
   return (
     <>
       <BreadcrumbJsonLd
         items={[
+          { name: "Inicio", href: "/" },
+          { name: "Contacto", href: "/contacto" },
+        ]}
+      />
+      <WebPageJsonLd
+        type="ContactPage"
+        path="/contacto"
+        name="Contacto y cotizaciones"
+        description="Contacta a SICAMET para cotizaciones de calibración y calificación. Teléfonos, correos por departamento y ubicación en Toluca, Estado de México."
+        breadcrumb={[
           { name: "Inicio", href: "/" },
           { name: "Contacto", href: "/contacto" },
         ]}
@@ -43,13 +62,16 @@ export default function ContactoPage() {
       <section className="py-10">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <LeadForm type="contacto" />
+            <div>
+              <h2 className="sr-only-text">Formulario de cotización</h2>
+              <LeadForm type="contacto" />
+            </div>
 
             <Reveal stagger className="space-y-4">
               <div className="grid gap-3 rounded-3xl border border-border bg-card/50 p-6">
-                <h3 className="font-display text-lg font-semibold">
+                <h2 className="font-display text-lg font-semibold">
                   Datos de contacto
-                </h3>
+                </h2>
                 <a
                   href={`mailto:${site.email}`}
                   className="flex items-center gap-3 text-sm text-muted hover:text-brand"
@@ -87,9 +109,9 @@ export default function ContactoPage() {
               </div>
 
               <div className="grid gap-3 rounded-3xl border border-border bg-card/50 p-6">
-                <h3 className="font-display text-lg font-semibold">
+                <h2 className="font-display text-lg font-semibold">
                   Atención por área
-                </h3>
+                </h2>
                 {contacts.map((c, i) => (
                   <div
                     key={c.email}

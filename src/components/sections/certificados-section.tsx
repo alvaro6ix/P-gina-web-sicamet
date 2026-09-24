@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { CheckCircle2, Lock, Clock, Download } from "lucide-react";
+import { CheckCircle2, Lock, BellRing, Package, FileCode2 } from "lucide-react";
 import { certificatesPortal } from "@/lib/content";
 import { highlightBrand } from "@/lib/highlight-brand";
 import { Container } from "@/components/ui/container";
@@ -23,9 +23,9 @@ export function CertificadosSection() {
               </div>
               <div className="mx-auto mt-4 grid max-w-xs grid-cols-3 gap-2 sm:max-w-sm">
                 {[
-                  { n: "Disponibles", c: "text-success", Icon: CheckCircle2 },
-                  { n: "En proceso", c: "text-gold-ink", Icon: Clock },
-                  { n: "Descargas", c: "text-brand", Icon: Download },
+                  { n: "Vigencias", c: "text-gold-ink", Icon: BellRing },
+                  { n: "ZIP por lotes", c: "text-brand", Icon: Package },
+                  { n: "PDF + XML", c: "text-success", Icon: FileCode2 },
                 ].map((m, i) => (
                   <div
                     key={m.n}
@@ -63,8 +63,8 @@ export function CertificadosSection() {
               >
                 Accede al Portal de Certificados{" "}
                 <strong className="font-bold">SICAMET</strong> con tu Razón Social y tu
-                Código de acceso. Monitorea el estatus en tiempo real y descarga
-                tus certificados aprobados desde cualquier dispositivo.
+                Código de acceso. Baja todos tus certificados en un solo ZIP —con
+                su PDF y su XML— y ten siempre a la vista cuáles están por vencer.
               </p>
 
               <ul className="mt-6 grid gap-2.5">

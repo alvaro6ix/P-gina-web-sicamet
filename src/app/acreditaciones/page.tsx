@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Eye, ShieldCheck } from "lucide-react";
 import { accreditations } from "@/lib/content";
 import { PageHero } from "@/components/layout/page-hero";
@@ -7,14 +8,25 @@ import { Reveal } from "@/components/ui/reveal";
 import { Instrument } from "@/components/metrology/instruments";
 import { FancyButton } from "@/components/ui/fancy-button";
 import { VaisalaSection } from "@/components/sections/vaisala-section";
-import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import {
+  AccreditationsJsonLd,
+  BreadcrumbJsonLd,
+  WebPageJsonLd,
+} from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Acreditaciones",
   description:
     "12 magnitudes acreditadas por ema, a.c. con reconocimiento internacional ILAC: temperatura, presión, masa, humedad, flujo, dimensional, eléctrica y más.",
-  alternates: { canonical: "/acreditaciones" },
-};
+  path: "/acreditaciones",
+  keywords: [
+    "acreditación ema",
+    "ILAC MRA",
+    "alcance de acreditación",
+    "magnitudes acreditadas",
+    "trazabilidad metrológica",
+  ],
+});
 
 export default function AcreditacionesPage() {
   return (
@@ -25,6 +37,17 @@ export default function AcreditacionesPage() {
           { name: "Acreditaciones", href: "/acreditaciones" },
         ]}
       />
+      <WebPageJsonLd
+        type="CollectionPage"
+        path="/acreditaciones"
+        name="Acreditaciones y alcances de SICAMET (ema, a.c.)"
+        description="12 magnitudes acreditadas por ema, a.c. con reconocimiento internacional ILAC: temperatura, presión, masa, humedad, flujo, dimensional, eléctrica y más."
+        breadcrumb={[
+          { name: "Inicio", href: "/" },
+          { name: "Acreditaciones", href: "/acreditaciones" },
+        ]}
+      />
+      <AccreditationsJsonLd />
       <PageHero
         eyebrow="Competencia técnica"
         title={

@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-/** Cursor tipo retícula de instrumento. Solo en dispositivos con puntero fino. */
+/**
+ * Cursor tipo retícula de instrumento. Solo en dispositivos con puntero fino.
+ *
+ * Los dos nodos se renderizan SIEMPRE y quien decide si se ven es el CSS
+ * (`body.has-custom-cursor`). Antes había un `useState` que el efecto encendía
+ * al montar: eso obligaba a un segundo render de toda la rama y el lint del
+ * proyecto lo marca como error («cascading renders»). Aquí no hace falta estado
+ * de React porque nada del árbol depende del valor.
+ */
 export function CustomCursor() {
   const ring = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(false);
 
   useEffect(() => {
     const fine =
@@ -14,7 +21,6 @@ export function CustomCursor() {
       window.innerWidth > 1024;
     if (!fine) return;
 
-    setActive(true);
     document.body.classList.add("has-custom-cursor");
 
     let mx = window.innerWidth / 2;
@@ -66,8 +72,6 @@ export function CustomCursor() {
       document.body.classList.remove("has-custom-cursor");
     };
   }, []);
-
-  if (!active) return null;
 
   return (
     <>

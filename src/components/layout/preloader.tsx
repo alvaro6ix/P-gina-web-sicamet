@@ -137,7 +137,7 @@ export function Preloader() {
           </div>
           <div className="mt-3 font-mono text-sm text-muted">
             Calibrando experiencia · {count}
-            <span className="text-accent">%</span>
+            <span className="text-accent-ink">%</span>
           </div>
         </div>
       </div>

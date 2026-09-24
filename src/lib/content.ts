@@ -63,13 +63,20 @@ export const navLinks = [
 export const certificatesPortal = {
   url: "https://certificados.sicamet.cloud",
   domain: "certificados.sicamet.cloud",
+  // ORDEN DELIBERADO — la portada solo pinta las 4 primeras
+  // (`certificados-section.tsx`), así que arriba va lo que más le importa al
+  // cliente y lo que genera recalibraciones: las vigencias. Esta lista es la
+  // ÚNICA fuente: de aquí comen la portada, /certificados, el chatbot
+  // (`api/chat`), `llms.txt` y el JSON-LD de SoftwareApplication.
   features: [
-    "Consulta y descarga de certificados aprobados",
+    "Alertas de certificados por vencer y vencidos, con la vigencia de cada uno a la vista",
+    "Descarga por lotes en ZIP: todos tus certificados o una Orden de Servicio completa",
+    "PDF y XML de cada certificado, nombrados con su número de certificado",
+    "Todo agrupado por Orden de Servicio, con buscador y filtros por magnitud y razón social",
+    "Descarga selectiva: marca solo los certificados que necesitas y bájalos juntos",
+    "Exporta a Excel la lista que estás viendo, con los filtros aplicados",
     "Estatus en tiempo real: disponibles, en proceso y pendientes de pago",
-    "Acceso seguro con Razón Social y Código SICAMET",
-    "Chat con asesor para soporte y actualización de perfil",
-    "Multiplataforma: PC, tablet y móvil",
-    "Cierre de sesión automático por inactividad",
+    "Se instala como app en tu celular o tablet, con contacto directo por WhatsApp",
   ],
 } as const;
 
@@ -299,16 +306,61 @@ export const accreditations: Accreditation[] = [
   },
 ];
 
+
+/**
+ * Etapas del servicio. Viven aquí (y no dentro de process-section.tsx) para que
+ * el JSON-LD `HowTo` de la portada y la sección visual lean EXACTAMENTE el
+ * mismo texto: si se editan los pasos en un solo sitio, no se contradicen.
+ * `icon` es el nombre del icono de lucide que pinta la sección.
+ */
+export const processSteps = [
+  {
+    n: "01",
+    title: "Diagnóstico",
+    text: "Evaluamos tus equipos, magnitudes y requerimientos regulatorios para definir el alcance del servicio.",
+    icon: "Search",
+  },
+  {
+    n: "02",
+    title: "Planeación",
+    text: "Diseñamos el plan de calibración o calificación con puntos críticos y trazabilidad asegurada.",
+    icon: "ClipboardList",
+  },
+  {
+    n: "03",
+    title: "Ejecución",
+    text: "Calibramos en sitio o en laboratorio bajo ISO/IEC 17025, sin tiempo de inactividad.",
+    icon: "Gauge",
+  },
+  {
+    n: "04",
+    title: "Certificación",
+    text: "Entregamos certificados acreditados con análisis estadístico e informe de resultados.",
+    icon: "FileCheck2",
+  },
+] as const;
+
+/**
+ * Empresas que confían en SICAMET. Cada una tiene su logo recortado sin fondo en
+ * `/img/clientes/<slug>.webp` y una variante aclarada `<slug>-dark.webp` para el
+ * modo oscuro (los logos navy o negros se pierden sobre el fondo azul marino).
+ * `width`/`height` son las dimensiones reales del archivo: next/image las
+ * necesita para reservar el espacio y evitar saltos de maquetación.
+ *
+ * `scale` equilibra el peso óptico: a igual altura, un logo apaisado como
+ * Rayere pesa el triple que uno compacto como el círculo de Bayer. El factor
+ * sale de comparar la proporción de cada logo con la media geométrica del
+ * grupo, amortiguada con un exponente de 0.45 y acotada a [0.85, 1.30].
+ */
 export const clients = [
-  "Bayer",
-  "Bimbo",
-  "Novartis",
-  "Sigma",
-  "Barcel",
-  "Rayere",
-  "Silodisa",
-  "Aerobal",
-  "Tía Rosa",
+  { name: "Bayer", slug: "bayer", width: 198, height: 200, scale: 1.30 },
+  { name: "Bimbo", slug: "bimbo", width: 237, height: 200, scale: 1.30 },
+  { name: "Signa", slug: "signa", width: 501, height: 200, scale: 0.95 },
+  { name: "Barcel", slug: "barcel", width: 529, height: 200, scale: 0.93 },
+  { name: "Rayere", slug: "rayere", width: 734, height: 200, scale: 0.85 },
+  { name: "Silodisa", slug: "silodisa", width: 706, height: 200, scale: 0.85 },
+  { name: "Aerobal", slug: "aerobal", width: 474, height: 200, scale: 0.97 },
+  { name: "Tía Rosa", slug: "tia-rosa", width: 513, height: 200, scale: 0.94 },
 ] as const;
 
 export const stats = [

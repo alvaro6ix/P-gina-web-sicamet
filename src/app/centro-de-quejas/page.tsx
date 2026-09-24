@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { MessageSquareWarning, ShieldCheck, Eye, Scale } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { LeadForm } from "@/components/sections/lead-form";
 import { ComplaintFlow } from "@/components/sections/complaint-flow";
-import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import {
+  BreadcrumbJsonLd,
+  WebPageJsonLd,
+} from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Centro de Quejas",
   description:
     "Canal oficial de SICAMET para registrar quejas, sugerencias y comentarios. Tu retroalimentación se atiende con confidencialidad e imparcialidad.",
-  alternates: { canonical: "/centro-de-quejas" },
-};
+  path: "/centro-de-quejas",
+  keywords: [
+    "quejas SICAMET",
+    "sugerencias",
+    "imparcialidad ISO 17025",
+  ],
+});
 
 const principles = [
   {
@@ -41,6 +50,16 @@ export default function CentroDeQuejasPage() {
           { name: "Centro de Quejas", href: "/centro-de-quejas" },
         ]}
       />
+      <WebPageJsonLd
+        type="ContactPage"
+        path="/centro-de-quejas"
+        name="Centro de quejas, sugerencias y comentarios"
+        description="Canal oficial de SICAMET para registrar quejas, sugerencias y comentarios. Tu retroalimentación se atiende con confidencialidad e imparcialidad."
+        breadcrumb={[
+          { name: "Inicio", href: "/" },
+          { name: "Centro de Quejas", href: "/centro-de-quejas" },
+        ]}
+      />
       <PageHero
         eyebrow="Tu opinión nos mejora"
         title={
@@ -63,9 +82,9 @@ export default function CentroDeQuejasPage() {
                 Así atendemos tu queja
               </h2>
               <p className="mx-auto mt-2 max-w-2xl text-sm text-muted">
-                Proceso formal de cinco pasos con dos puntos de decisión y lazos
-                de retroalimentación. Pasa el cursor o toca cada etapa para ver
-                su detalle.
+                Proceso formal con dos puntos de decisión y dos lazos de
+                retroalimentación. El diagrama se recorre solo; detén el cursor
+                encima o toca una figura para quedarte en ella.
               </p>
             </div>
             <ComplaintFlow />
