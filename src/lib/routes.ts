@@ -44,5 +44,5 @@ export const routes: Route[] = [
   { path: "/nosotros", priority: 0.7, freq: "monthly", lastModified: CONTENT_DATE },
   { path: "/certificados", priority: 0.7, freq: "monthly", lastModified: "2026-10-27" },
   { path: "/contacto", priority: 0.8, freq: "yearly", lastModified: CONTENT_DATE },
-  { path: "/centro-de-quejas", priority: 0.4, freq: "yearly", lastModified: "2026-08-25" },
+  { path: "/centro-de-quejas", priority: 0.4, freq: "yearly", lastModified: CONTENT_DATE },
 ];

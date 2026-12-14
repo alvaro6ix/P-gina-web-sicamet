@@ -12,7 +12,7 @@ import {
 } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Centro de Quejas",
+  title: "Centro de quejas y sugerencias ISO/IEC 17025",
   description:
     "Canal oficial de SICAMET para registrar quejas, sugerencias y comentarios. Tu retroalimentación se atiende con confidencialidad e imparcialidad.",
   path: "/centro-de-quejas",

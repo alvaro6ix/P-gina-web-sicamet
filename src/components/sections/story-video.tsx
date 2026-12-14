@@ -117,11 +117,22 @@ export function StoryVideo() {
           story ? "object-contain" : "object-cover"
         }`}
       >
-        {/* Solo MP4: en VP9 este video pesaba MÁS (ver scripts/process-videos.cjs) */}
+        {/* AV1 primero: un tercio del peso con casi la misma calidad. Los
+            equipos que no lo reproducen (iPhone anteriores al 15 Pro) saltan
+            solos al H.264 gracias a `codecs`. Ver scripts/process-videos.cjs */}
+        <source
+          src="/videos/historia-sicamet-movil-av1.mp4"
+          type='video/mp4; codecs="av01.0.05M.08, mp4a.40.2"'
+          media="(max-width: 767px)"
+        />
         <source
           src="/videos/historia-sicamet-movil.mp4"
           type="video/mp4"
           media="(max-width: 767px)"
+        />
+        <source
+          src="/videos/historia-sicamet-av1.mp4"
+          type='video/mp4; codecs="av01.0.08M.08, mp4a.40.2"'
         />
         <source src="/videos/historia-sicamet.mp4" type="video/mp4" />
       </video>
