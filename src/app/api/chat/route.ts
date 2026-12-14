@@ -10,8 +10,27 @@ import {
   site,
   whatsappUrl,
 } from "@/lib/content";
+import { CHAT_MAX_CHARS } from "@/lib/chat-limits";
+import { clientIp, consume } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+
+/**
+ * Por visitante. Holgado a propósito: los clientes son empresas y toda una
+ * oficina suele salir a internet con la MISMA IP.
+ */
+const PER_IP = [
+  { limit: 10, ms: MINUTE },
+  { limit: 100, ms: 24 * HOUR },
+];
+/** Entre todos los visitantes: techo de gasto si alguien rota de IP. */
+const GLOBAL = [{ limit: 300, ms: HOUR }];
+
+/** Las respuestas del bot rondan 400 caracteres; esto deja margen de sobra. */
+const HISTORY_MAX_CHARS = 2000;
 
 /**
  * Registra cada intercambio cliente↔bot en logs/chat-AAAA-MM-DD.jsonl.
@@ -196,16 +215,36 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { message?: string; history?: ChatMessage[] };
+  let body: { message?: unknown; history?: unknown } | null;
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: "Solicitud inválida." }, { status: 400 });
   }
 
-  const message = (body.message || "").trim();
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message) {
     return Response.json({ error: "Mensaje vacío." }, { status: 400 });
+  }
+  if (message.length > CHAT_MAX_CHARS) {
+    return Response.json(
+      {
+        error: `Tu mensaje es muy largo (máximo ${CHAT_MAX_CHARS} caracteres). Resúmelo o escríbenos por WhatsApp al ${site.whatsappDisplay}.`,
+      },
+      { status: 413 },
+    );
+  }
+
+  const retryAfter =
+    consume(`chat:${clientIp(request.headers)}`, PER_IP) ||
+    consume("chat:global", GLOBAL);
+  if (retryAfter) {
+    return Response.json(
+      {
+        error: `Recibimos muchos mensajes en poco tiempo. Intenta más tarde o escríbenos por WhatsApp al ${site.whatsappDisplay}.`,
+      },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
   }
 
   try {
@@ -215,10 +254,20 @@ export async function POST(request: NextRequest) {
       systemInstruction: SYSTEM_PROMPT,
     });
 
-    const history = (body.history || [])
-      .filter((m) => m.text?.trim())
+    // El historial lo manda el navegador: se valida y se recorta, o serviría
+    // para colar textos enormes aunque `message` sea corto.
+    const history = (Array.isArray(body?.history) ? body.history : [])
       .slice(-8)
-      .map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+      .filter(
+        (m): m is ChatMessage =>
+          (m?.role === "user" || m?.role === "model") &&
+          typeof m.text === "string" &&
+          m.text.trim() !== "",
+      )
+      .map((m) => ({
+        role: m.role,
+        parts: [{ text: m.text.slice(0, HISTORY_MAX_CHARS) }],
+      }));
 
     // Gemini exige que el historial empiece en "user": si el corte dejó un
     // turno "model" al frente, lo descartamos.

@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { site, whatsappUrl } from "@/lib/content";
+import { CHAT_MAX_CHARS } from "@/lib/chat-limits";
 import { cn } from "@/lib/utils";
 import { WhatsappGlyph } from "@/components/ui/whatsapp-glyph";
 
@@ -333,6 +334,7 @@ export function Chatbot() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Escribe tu mensaje…"
+                maxLength={CHAT_MAX_CHARS}
                 autoComplete="off"
                 className="flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm outline-none transition-colors focus:border-brand"
               />
