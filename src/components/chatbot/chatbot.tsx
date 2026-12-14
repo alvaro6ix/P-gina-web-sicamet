@@ -93,7 +93,10 @@ export function Chatbot() {
     // Al cerrar solo devolvemos el foco si el chat lo tenia; si el usuario ya
     // se movio a otra parte de la pagina, no se lo arrebatamos.
     const el = document.activeElement;
-    if (!el || el === document.body) launcherRef.current?.focus();
+    // (El campo sigue montado mientras dura la animación de salida.)
+    if (!el || el === document.body || el === inputRef.current) {
+      launcherRef.current?.focus();
+    }
   }, [open]);
 
   // Escape cierra el chat, como cualquier dialogo.
