@@ -308,39 +308,6 @@ export const accreditations: Accreditation[] = [
 
 
 /**
- * Etapas del servicio. Viven aquí (y no dentro de process-section.tsx) para que
- * el JSON-LD `HowTo` de la portada y la sección visual lean EXACTAMENTE el
- * mismo texto: si se editan los pasos en un solo sitio, no se contradicen.
- * `icon` es el nombre del icono de lucide que pinta la sección.
- */
-export const processSteps = [
-  {
-    n: "01",
-    title: "Diagnóstico",
-    text: "Evaluamos tus equipos, magnitudes y requerimientos regulatorios para definir el alcance del servicio.",
-    icon: "Search",
-  },
-  {
-    n: "02",
-    title: "Planeación",
-    text: "Diseñamos el plan de calibración o calificación con puntos críticos y trazabilidad asegurada.",
-    icon: "ClipboardList",
-  },
-  {
-    n: "03",
-    title: "Ejecución",
-    text: "Calibramos en sitio o en laboratorio bajo ISO/IEC 17025, sin tiempo de inactividad.",
-    icon: "Gauge",
-  },
-  {
-    n: "04",
-    title: "Certificación",
-    text: "Entregamos certificados acreditados con análisis estadístico e informe de resultados.",
-    icon: "FileCheck2",
-  },
-] as const;
-
-/**
  * Empresas que confían en SICAMET. Cada una tiene su logo recortado sin fondo en
  * `/img/clientes/<slug>.webp` y una variante aclarada `<slug>-dark.webp` para el
  * modo oscuro (los logos navy o negros se pierden sobre el fondo azul marino).
