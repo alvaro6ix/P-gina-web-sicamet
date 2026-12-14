@@ -18,6 +18,7 @@ import { Container, SectionHeading } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { Certificate } from "@/components/metrology/instruments";
 import { FancyButton } from "@/components/ui/fancy-button";
+import { PortalVideo } from "@/components/sections/portal-video";
 import {
   BreadcrumbJsonLd,
   CertificatesPortalJsonLd,
@@ -152,6 +153,23 @@ export default function CertificadosPage() {
           { name: "Certificados", href: "/certificados" },
         ]}
       />
+
+      {/* Recorrido en video del portal (sin audio) */}
+      <section className="pb-10 pt-4">
+        <Container>
+          <SectionHeading
+            eyebrow="Míralo en 50 segundos"
+            title={
+              <>
+                Así se ve <span className="text-accent">tu portal</span>
+              </>
+            }
+          />
+          <div className="mx-auto mt-10 max-w-5xl">
+            <PortalVideo />
+          </div>
+        </Container>
+      </section>
 
       {/* Intro + CTA */}
       <section className="py-10">

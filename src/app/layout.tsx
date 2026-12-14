@@ -86,7 +86,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex min-h-full flex-col antialiased">
+      {/* suppressHydrationWarning: extensiones del navegador (p. ej. cursores
+          personalizados) inyectan atributos en <body> antes de hidratar. */}
+      <body className="flex min-h-dvh flex-col antialiased" suppressHydrationWarning>
         {/* Primer elemento enfocable de la pagina: salta los 7 enlaces del
             menu, que se repiten en todas las rutas (WCAG 2.4.1). */}
         <a href="#contenido" className="skip-link">

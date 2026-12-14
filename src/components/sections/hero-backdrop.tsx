@@ -149,8 +149,10 @@ export function HeroBackdrop() {
           />
         ))}
         {/* velo de legibilidad: más cubierto a la izquierda (texto), más
-            transparente a la derecha para que el video se vea. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/55 to-background/30 backdrop-blur-[1px]" />
+            transparente a la derecha para que el video se vea. SIN
+            backdrop-blur: sobre un video re-desenfoca la pantalla entera en
+            cada frame, y 1px ni se notaba. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/55 to-background/30" />
       </div>
     </div>
   );

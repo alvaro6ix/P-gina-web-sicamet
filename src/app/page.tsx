@@ -3,16 +3,11 @@ import { Hero } from "@/components/sections/hero";
 import { ClientsMarquee } from "@/components/sections/clients-marquee";
 import { GuideSection } from "@/components/sections/guide-section";
 import { MagnitudesSection } from "@/components/sections/magnitudes-section";
-import { ProcessSection } from "@/components/sections/process-section";
 import { CertificadosSection } from "@/components/sections/certificados-section";
 import { VaisalaSection } from "@/components/sections/vaisala-section";
 import { FaqSection } from "@/components/sections/faq-section";
-import {
-  FaqJsonLd,
-  ProcessHowToJsonLd,
-  WebPageJsonLd,
-} from "@/components/seo/json-ld";
-import { processSteps, site } from "@/lib/content";
+import { FaqJsonLd, WebPageJsonLd } from "@/components/seo/json-ld";
+import { site } from "@/lib/content";
 
 // La portada usa el título por defecto del layout, pero necesita su canonical
 // propio; sin él heredaba "/" del layout, que es correcto por casualidad y deja
@@ -29,7 +24,6 @@ export default function Home() {
       <GuideSection />
       <VaisalaSection />
       <MagnitudesSection />
-      <ProcessSection />
       <CertificadosSection />
       <FaqSection />
 
@@ -39,9 +33,6 @@ export default function Home() {
         description={site.description}
       />
       <FaqJsonLd />
-      <ProcessHowToJsonLd
-        steps={processSteps.map((s) => ({ title: s.title, text: s.text }))}
-      />
     </>
   );
 }

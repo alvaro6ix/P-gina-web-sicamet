@@ -29,7 +29,7 @@ const QUALITY = 78;
   }
   for (const file of files) {
     const from = path.join(SRC_DIR, file);
-    const name = file.replace(/-src\.jpg$/, "");
+    const name = file.replace(/-src\.jpg$/, ""); 
     const to = path.join(OUT_DIR, `${name}.webp`);
     const before = fs.statSync(from).size;
 

@@ -6,12 +6,12 @@ import { PageHero } from "@/components/layout/page-hero";
 import { StatsSection } from "@/components/sections/stats-section";
 import { Container, SectionHeading } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
-import { PhotoCarousel } from "@/components/ui/photo-carousel";
+import { StoryVideo } from "@/components/sections/story-video";
+import { HeroVisual } from "@/components/sections/hero-visual";
 import {
   BreadcrumbJsonLd,
   WebPageJsonLd,
 } from "@/components/seo/json-ld";
-import { HeroVisual } from "@/components/sections/hero-visual";
 
 export const metadata: Metadata = pageMetadata({
   title: "Nosotros",
@@ -85,11 +85,14 @@ export default function NosotrosPage() {
           { name: "Inicio", href: "/" },
           { name: "Nosotros", href: "/nosotros" },
         ]}
-        /* Panel de instrumentos en vivo (antes vivía en el hero de inicio) */
+        /* Panel de instrumentos en vivo a la izquierda, texto a la derecha */
         aside={<HeroVisual />}
       />
 
       <StatsSection compact />
+
+      {/* Video de nuestra historia a todo el ancho, como fondo */}
+      <StoryVideo />
 
       <section className="py-16">
         <Container>
@@ -137,23 +140,6 @@ export default function NosotrosPage() {
               ))}
             </Reveal>
           </div>
-        </Container>
-      </section>
-
-      <section className="py-16">
-        <Container>
-          <SectionHeading
-            eyebrow="Instalaciones"
-            title={
-              <>
-                Conoce nuestro <span className="text-accent">laboratorio</span>
-              </>
-            }
-            description="Un recorrido por nuestras áreas, equipos y el equipo humano detrás de cada medición."
-          />
-          <Reveal className="mt-12">
-            <PhotoCarousel />
-          </Reveal>
         </Container>
       </section>
 

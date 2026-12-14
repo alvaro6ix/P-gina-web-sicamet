@@ -382,57 +382,41 @@ body {
   mix-blend-mode: screen;
   opacity: var(--aura-opacity, 1);
 }
+/* SIN filter: blur() a propósito. Cuatro capas fijas de pantalla completa con
+   blur de 126–198px se re-componían en cada frame del scroll y tumbaban los
+   fps en GPUs integradas. El mismo halo se logra abriendo el degradado: elipse
+   más grande y caída hasta transparente al 100%. */
 .aura-dark-1 {
   background: radial-gradient(
-    ellipse 42% 48% at 30% 40%,
-    rgba(37, 99, 235, 0.85) 0%,
-    transparent 65%
+    ellipse 70% 78% at 30% 40%,
+    rgba(37, 99, 235, 0.55) 0%,
+    rgba(37, 99, 235, 0.22) 45%,
+    transparent 100%
   );
-  filter: blur(138px);
 }
 .aura-dark-2 {
   background: radial-gradient(
-    ellipse 38% 42% at 70% 50%,
-    rgba(16, 70, 218, 0.7) 0%,
-    transparent 60%
+    ellipse 64% 70% at 70% 50%,
+    rgba(16, 70, 218, 0.45) 0%,
+    rgba(16, 70, 218, 0.18) 45%,
+    transparent 100%
   );
-  filter: blur(125px);
 }
 .aura-dark-3 {
   background: radial-gradient(
-    ellipse 28% 32% at 55% 75%,
-    rgba(59, 130, 246, 0.5) 0%,
-    transparent 55%
+    ellipse 50% 56% at 55% 75%,
+    rgba(59, 130, 246, 0.32) 0%,
+    rgba(59, 130, 246, 0.12) 45%,
+    transparent 100%
   );
-  filter: blur(113px);
 }
 .aura-dark-4 {
   background: radial-gradient(
-    ellipse 18% 20% at 20% 25%,
-    rgba(96, 165, 250, 0.3) 0%,
-    transparent 50%
+    ellipse 36% 40% at 20% 25%,
+    rgba(96, 165, 250, 0.2) 0%,
+    rgba(96, 165, 250, 0.07) 45%,
+    transparent 100%
   );
-  filter: blur(88px);
-}
-
-/* Blur ampliado en escritorio (según la spec de cada degradado) */
-@media (min-width: 768px) {
-  .aura-light-1,
-  .aura-light-2 {
-    filter: blur(130px);
-  }
-  .aura-dark-1 {
-    filter: blur(198px);
-  }
-  .aura-dark-2 {
-    filter: blur(180px);
-  }
-  .aura-dark-3 {
-    filter: blur(162px);
-  }
-  .aura-dark-4 {
-    filter: blur(126px);
-  }
 }
 
 /* ===========================================================
