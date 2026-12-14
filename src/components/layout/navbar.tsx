@@ -14,6 +14,7 @@ import {
   FileCheck2,
   Mail,
   MessageSquareWarning,
+  BookOpen,
   ChevronRight,
   type LucideIcon,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const icons: Record<string, LucideIcon> = {
   FileCheck2,
   Mail,
   MessageSquareWarning,
+  BookOpen,
 };
 
 export function Navbar() {
@@ -98,7 +100,7 @@ export function Navbar() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors",
+                  "relative whitespace-nowrap rounded-full px-1.5 py-2 text-[12.5px] xl:px-2.5 xl:text-[13px] font-medium transition-colors",
                   active
                     ? "text-brand"
                     : "text-foreground/70 hover:text-foreground",

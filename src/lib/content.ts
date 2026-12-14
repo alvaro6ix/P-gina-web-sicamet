@@ -36,6 +36,14 @@ export const site = {
     linkedin:
       "https://www.linkedin.com/company/sistemas-integrales-de-calibraci%C3%B3n-y-aseguramiento-metrol%C3%B3gico-s-a-de-c-v",
   },
+  /**
+   * Fichas de SICAMET en sitios de TERCEROS (además de las redes de arriba).
+   * Van al `sameAs` de los datos estructurados: es lo que usan Google y las IA
+   * para confirmar que la empresa es quien dice ser.
+   * Agrega solo URLs que hayas abierto y que muestren a SICAMET. Candidatas:
+   * ficha en el catálogo de ema, buscador de partners de Vaisala y directorios.
+   */
+  profiles: [] as string[],
 } as const;
 
 /**
@@ -55,6 +63,7 @@ export const navLinks = [
   { label: "Servicios", href: "/servicios", icon: "Wrench" },
   { label: "Acreditaciones", href: "/acreditaciones", icon: "BadgeCheck" },
   { label: "Certificados", href: "/certificados", icon: "FileCheck2" },
+  { label: "Recursos", href: "/recursos", icon: "BookOpen" },
   { label: "Contacto", href: "/contacto", icon: "Mail" },
   { label: "Centro de Quejas", href: "/centro-de-quejas", icon: "MessageSquareWarning" },
 ] as const;
@@ -355,7 +364,9 @@ export const contacts = [
   },
 ] as const;
 
-export const faqs = [
+export type Faq = { q: string; a: string };
+
+export const faqs: Faq[] = [
   {
     q: "¿Qué es la acreditación ISO/IEC 17025?",
     a: "Es la norma internacional que establece los requisitos de competencia técnica para laboratorios de ensayo y calibración. SICAMET opera bajo ISO/IEC 17025:2017 y cuenta con 12 acreditaciones otorgadas por ema, a.c.",

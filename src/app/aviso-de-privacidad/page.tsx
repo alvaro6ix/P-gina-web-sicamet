@@ -70,6 +70,33 @@ export default function AvisoPrivacidadPage() {
               compartida con terceros.
             </p>
 
+            <h2>Herramientas que usa este sitio web</h2>
+            <p>
+              Para funcionar, este sitio se apoya en proveedores de tecnología que
+              procesan información por cuenta nuestra:
+            </p>
+            <ul>
+              <li>
+                <strong>Asistente virtual:</strong> los mensajes que escribe en el
+                chat se procesan con Google Gemini para generar la respuesta. Le
+                pedimos no incluir datos personales ni información confidencial.
+              </li>
+              <li>
+                <strong>Formularios:</strong> los datos que envía nos llegan por
+                correo a través del servicio Web3Forms.
+              </li>
+              <li>
+                <strong>Mapa:</strong> la página de contacto muestra un mapa de
+                Mapbox o de Google Maps.
+              </li>
+              <li>
+                <strong>Estadísticas:</strong> podemos usar Google Analytics, que
+                emplea cookies para medir visitas de forma agregada, sin fines
+                publicitarios. Puede bloquearlas o eliminarlas desde la
+                configuración de su navegador.
+              </li>
+            </ul>
+
             <h2>Derechos ARCO</h2>
             <p>
               Usted tiene derecho a acceder, rectificar y cancelar sus datos

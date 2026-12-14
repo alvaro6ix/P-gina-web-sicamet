@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Target, Eye, HeartHandshake, CheckCircle2 } from "lucide-react";
-import { site } from "@/lib/content";
+import { contacts, site } from "@/lib/content";
 import { PageHero } from "@/components/layout/page-hero";
 import { StatsSection } from "@/components/sections/stats-section";
 import { Container, SectionHeading } from "@/components/ui/container";
@@ -14,7 +14,7 @@ import {
 } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Nosotros",
+  title: "Laboratorio de metrología en Toluca",
   description:
     "Conoce a SICAMET: laboratorio de metrología con más de 20 años de experiencia, acreditado ISO/IEC 17025:2017 y reconocido por su compromiso con la calidad.",
   path: "/nosotros",
@@ -114,6 +114,31 @@ export default function NosotrosPage() {
               </div>
             ))}
           </Reveal>
+        </Container>
+      </section>
+
+      {/* Quién responde por el trabajo: nombres y cargos reales, los mismos de
+          /contacto. Buscadores e IA le dan más peso a un sitio con personas
+          identificables detrás (E-E-A-T). */}
+      <section className="py-16">
+        <Container>
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Las personas que te atienden
+          </h2>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+            {contacts.map((c) => (
+              <li key={c.email} className="rounded-3xl border border-border bg-card/50 p-6">
+                <p className="font-semibold">{c.name}</p>
+                <p className="mt-1 text-sm text-muted">{c.role}</p>
+                <a
+                  href={`mailto:${c.email}`}
+                  className="mt-3 inline-block text-sm text-brand hover:underline"
+                >
+                  {c.email}
+                </a>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

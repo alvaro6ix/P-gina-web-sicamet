@@ -15,7 +15,7 @@ import {
 } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contacto",
+  title: "Cotiza tu calibración: contacto en Toluca",
   description:
     "Contacta a SICAMET para cotizaciones de calibración y calificación. Teléfonos, correos por departamento y ubicación en Toluca, Estado de México.",
   path: "/contacto",
@@ -49,7 +49,7 @@ export default function ContactoPage() {
         eyebrow="Hablemos"
         title={
           <>
-            Solicita tu <span className="text-accent">cotización</span>
+            Cotiza tu <span className="text-accent">calibración</span>
           </>
         }
         description="Cuéntanos qué necesitas calibrar o calificar y te enviaremos una propuesta a la medida. También puedes escribirnos por WhatsApp o llamarnos directamente."

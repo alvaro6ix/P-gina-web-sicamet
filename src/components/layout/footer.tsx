@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { navLinks, site, whatsappUrl } from "@/lib/content";
+import { accreditationOf, magnitudes } from "@/lib/magnitudes";
+import { servicePages } from "@/lib/service-pages";
 import { Logo, VaisalaLogo } from "./logo";
 import { Container } from "@/components/ui/container";
 import { WhatsappGlyph } from "@/components/ui/whatsapp-glyph";
@@ -117,6 +119,38 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <nav
+          aria-label="Servicios y magnitudes"
+          className="mt-8 grid gap-6 border-t border-border pt-6 text-sm lg:grid-cols-2"
+        >
+          {[
+            {
+              title: "Servicios",
+              links: servicePages.map((s) => ({ href: `/servicios/${s.slug}`, label: s.name })),
+            },
+            {
+              title: "Calibración por magnitud",
+              links: magnitudes.map((m) => ({
+                href: `/acreditaciones/${m.slug}`,
+                label: accreditationOf(m).magnitude,
+              })),
+            },
+          ].map((g) => (
+            <div key={g.title}>
+              <h3 className="font-semibold">{g.title}</h3>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-muted transition-colors hover:text-brand">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
 
         <div className="mt-6 flex flex-col items-center gap-3 border-t border-border pt-4 text-center text-xs text-muted">
           <p>

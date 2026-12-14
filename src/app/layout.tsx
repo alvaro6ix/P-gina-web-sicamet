@@ -2,17 +2,19 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
-import { ThemeProvider, themeInitScript } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { themeInitScript } from "@/components/theme/theme-init";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
-import { CustomCursor } from "@/components/providers/custom-cursor";
+import { Analytics } from "@/components/providers/analytics";
+import { DeferredWidgets } from "@/components/providers/deferred-widgets";
 import { ScrollReveals } from "@/components/providers/scroll-reveals";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Preloader } from "@/components/layout/preloader";
+import { preloaderInitScript } from "@/components/layout/preloader-init";
 import { AuraBackground } from "@/components/layout/aura-background";
 import { WhatsappFab } from "@/components/layout/whatsapp-fab";
-import { Chatbot } from "@/components/chatbot/chatbot";
 import { OrganizationJsonLd, WebsiteJsonLd } from "@/components/seo/json-ld";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -25,7 +27,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Laboratorio de Metrología y Calibración ISO/IEC 17025`,
+    default: `Laboratorio de calibración acreditado en Toluca | ${site.name}`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -45,6 +47,14 @@ export const metadata: Metadata = {
   authors: [{ name: site.legalName }],
   creator: site.legalName,
   alternates: { canonical: "/" },
+  // Códigos de Search Console y Bing Webmaster Tools. Sin la variable, la
+  // etiqueta no se emite (también se puede verificar por DNS).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+      : {}),
+  },
   openGraph: {
     type: "website",
     locale: "es_MX",
@@ -84,7 +94,9 @@ export default function RootLayout({
       className={`${sans.variable} ${display.variable} ${mono.variable} h-full`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: themeInitScript + preloaderInitScript }}
+        />
       </head>
       {/* suppressHydrationWarning: extensiones del navegador (p. ej. cursores
           personalizados) inyectan atributos en <body> antes de hidratar. */}
@@ -100,7 +112,6 @@ export default function RootLayout({
         <AuraBackground />
         <ThemeProvider>
           <SmoothScroll>
-            <CustomCursor />
             <ScrollReveals />
             <ScrollProgress />
             <Preloader />
@@ -113,9 +124,10 @@ export default function RootLayout({
             </main>
             <Footer />
             <WhatsappFab />
-            <Chatbot />
+            <DeferredWidgets />
           </SmoothScroll>
         </ThemeProvider>
+        <Analytics />
         <OrganizationJsonLd />
         <WebsiteJsonLd />
       </body>

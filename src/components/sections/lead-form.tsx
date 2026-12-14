@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { Suspense, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
+import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 type Field = {
@@ -116,6 +118,8 @@ export function LeadForm({
       const data = (await res.json()) as { success?: boolean; message?: string };
       if (res.ok && data.success) {
         setStatus("ok");
+        // `generate_lead` es el nombre estándar de GA4 para un prospecto.
+        track("generate_lead", { tipo: type, asunto: subject });
         setFeedback(
           "¡Gracias! Hemos recibido tu mensaje y te contactaremos pronto.",
         );
@@ -222,14 +226,11 @@ export function LeadForm({
           )}
         </div>
       ) : (
-        <FieldInput
-          index={4}
-          field={{
-            name: "subject",
-            label: subjectLabel,
-            full: true,
-          }}
-        />
+        // useSearchParams obliga a Suspense en páginas estáticas; mientras
+        // tanto se ve el mismo campo, vacío.
+        <Suspense fallback={<SubjectInput label={subjectLabel} />}>
+          <SubjectFromUrl label={subjectLabel} />
+        </Suspense>
       )}
       <FieldInput
         index={5}
@@ -278,7 +279,31 @@ export function LeadForm({
   );
 }
 
-function FieldInput({ field, index = 0 }: { field: Field; index?: number }) {
+function SubjectInput({ label, value }: { label: string; value?: string }) {
+  return (
+    <FieldInput
+      index={4}
+      defaultValue={value}
+      field={{ name: "subject", label, full: true }}
+    />
+  );
+}
+
+/** Asunto prellenado desde `/contacto?asunto=…` (ver `quoteHref`). */
+function SubjectFromUrl({ label }: { label: string }) {
+  const value = useSearchParams().get("asunto")?.slice(0, 120);
+  return <SubjectInput key={value} label={label} value={value} />;
+}
+
+function FieldInput({
+  field,
+  index = 0,
+  defaultValue,
+}: {
+  field: Field;
+  index?: number;
+  defaultValue?: string;
+}) {
   const cls =
     "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-brand";
   return (
@@ -310,6 +335,7 @@ function FieldInput({ field, index = 0 }: { field: Field; index?: number }) {
         <input
           name={field.name}
           type={field.type || "text"}
+          defaultValue={defaultValue}
           required={field.required}
           placeholder={field.placeholder}
           autoComplete={field.autoComplete}

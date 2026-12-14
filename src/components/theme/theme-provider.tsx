@@ -18,21 +18,6 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** Script inyectado antes de la hidratación para evitar el "flash" de tema. */
-export const themeInitScript = `
-(function() {
-  // Marca que hay JavaScript vivo. Lo lee globals.css para decidir si esconde
-  // los titulos antes de animarlos: sin JS, se quedan visibles.
-  document.documentElement.classList.add('js');
-  try {
-    var stored = localStorage.getItem('sicamet-theme');
-    var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = stored || (sysDark ? 'dark' : 'light');
-    if (theme === 'dark') document.documentElement.classList.add('dark');
-  } catch (e) {}
-})();
-`;
-
 /**
  * El tema REAL vive en la clase `dark` del <html>, que ya puso el script del
  * <head> antes de hidratar. Se lee con useSyncExternalStore en vez de

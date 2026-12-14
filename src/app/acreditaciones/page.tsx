@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { Eye, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Eye, ShieldCheck } from "lucide-react";
 import { accreditations } from "@/lib/content";
+import { magnitudePath } from "@/lib/magnitudes";
 import { PageHero } from "@/components/layout/page-hero";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -15,7 +17,7 @@ import {
 } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Acreditaciones",
+  title: "Acreditaciones ema ISO/IEC 17025 en 12 magnitudes",
   description:
     "12 magnitudes acreditadas por ema, a.c. con reconocimiento internacional ILAC: temperatura, presión, masa, humedad, flujo, dimensional, eléctrica y más.",
   path: "/acreditaciones",
@@ -52,8 +54,8 @@ export default function AcreditacionesPage() {
         eyebrow="Competencia técnica"
         title={
           <>
-            <span className="text-accent">12</span> magnitudes acreditadas por
-            ema, a.c.
+            Laboratorio acreditado en{" "}
+            <span className="text-accent">12 magnitudes</span> por ema, a.c.
           </>
         }
         description="La acreditación reconoce la competencia técnica y confiabilidad de nuestro laboratorio, con validez internacional a través de los acuerdos de reconocimiento mutuo de ILAC."
@@ -85,20 +87,33 @@ export default function AcreditacionesPage() {
                   </span>
                 </div>
                 <h2 className="mt-5 font-display text-xl font-semibold">
-                  {a.magnitude}
+                  <Link href={magnitudePath(a.code)} className="hover:text-brand">
+                    {a.magnitude}
+                  </Link>
                 </h2>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
                   {a.scope}
                 </p>
-                <a
-                  href={a.pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-gold-ink"
-                >
-                  <Eye className="h-4 w-4" />
-                  Ver acreditación
-                </a>
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+                  <Link
+                    href={magnitudePath(a.code)}
+                    className="inline-flex items-center gap-1.5 text-brand hover:underline"
+                  >
+                    Ver alcance
+                    <span className="sr-only-text"> de {a.magnitude}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <a
+                    href={a.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-gold-ink"
+                  >
+                    <Eye className="h-4 w-4" aria-hidden />
+                    Certificado
+                    <span className="sr-only-text"> {a.code} en PDF</span>
+                  </a>
+                </div>
               </div>
             ))}
           </Reveal>

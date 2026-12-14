@@ -6,6 +6,9 @@ import {
   services,
   site,
 } from "@/lib/content";
+import { articles } from "@/lib/articles";
+import { magnitudePath, magnitudes } from "@/lib/magnitudes";
+import { servicePages } from "@/lib/service-pages";
 
 /**
  * /llms.txt — resumen del sitio en Markdown plano para motores de respuesta
@@ -74,6 +77,7 @@ function build(): string {
     p();
     p(a.detail);
     p();
+    p(`Detalle: ${site.url}${magnitudePath(a.code)}`);
     p(`Certificado: ${site.url}${a.pdf}`);
     p();
   });
@@ -93,6 +97,25 @@ function build(): string {
     p(f.a);
     p();
   });
+
+  p(`## Guías técnicas`);
+  p();
+  articles.forEach((a) => {
+    p(`### [${a.title}](${site.url}/recursos/${a.slug})`);
+    p();
+    p(a.answer);
+    p();
+  });
+
+  p(`## Páginas por servicio`);
+  p();
+  servicePages.forEach((s) => p(`- [${s.name}](${site.url}/servicios/${s.slug}): ${s.intro}`));
+  p();
+
+  p(`## Páginas por magnitud`);
+  p();
+  magnitudes.forEach((m) => p(`- [${m.h1}](${site.url}/acreditaciones/${m.slug}): ${m.intro}`));
+  p();
 
   p(`## Páginas`);
   p();

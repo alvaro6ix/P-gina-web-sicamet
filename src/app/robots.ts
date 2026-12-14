@@ -7,6 +7,8 @@ import { site } from "@/lib/content";
  * Copilot puedan leer y CITAR a SICAMET. Un `User-agent: *` genérico les basta,
  * pero varios de estos bots priorizan la regla que los nombra, y dejarlo escrito
  * evita que alguien los bloquee por accidente más adelante.
+ * Bytespider (ByteDance) se quitó a propósito: rastrea de forma muy agresiva y
+ * casi no aporta visibilidad en México. Sigue cubierto por la regla general.
  */
 const ANSWER_ENGINE_BOTS = [
   "GPTBot", // ChatGPT (entrenamiento)
@@ -20,7 +22,6 @@ const ANSWER_ENGINE_BOTS = [
   "Google-Extended", // Gemini / AI Overviews
   "Applebot-Extended",
   "meta-externalagent",
-  "Bytespider",
   "cohere-ai",
   "DuckAssistBot",
 ];

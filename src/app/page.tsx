@@ -29,7 +29,7 @@ export default function Home() {
 
       <WebPageJsonLd
         path="/"
-        name={`${site.name} | Laboratorio de Metrología y Calibración ISO/IEC 17025`}
+        name={`Laboratorio de calibración acreditado en Toluca | ${site.name}`}
         description={site.description}
       />
       <FaqJsonLd />

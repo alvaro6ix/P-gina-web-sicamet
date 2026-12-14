@@ -93,7 +93,7 @@ export function LocationMap() {
     if (!MAPBOX_TOKEN || !containerRef.current || mapRef.current) return;
     let cancelled = false;
 
-    (async () => {
+    const start = async () => {
       const mapboxgl = (await import("mapbox-gl")).default;
       mapboxgl.accessToken = MAPBOX_TOKEN as string;
       if (cancelled || !containerRef.current) return;
@@ -135,10 +135,23 @@ export function LocationMap() {
           .setLngLat([lng, lat])
           .addTo(map);
       });
-    })();
+    };
+
+    // Mapbox pesa cientos de KB: se pide cuando el mapa está por verse, no al
+    // abrir /contacto (la mayoría llega al formulario y no baja hasta aquí).
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        void start();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(containerRef.current);
 
     return () => {
       cancelled = true;
+      io.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
     };

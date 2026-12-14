@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "bot:repaso": "node scripts/repaso-bot.cjs",
+    "indexnow": "node scripts/indexnow.cjs",
     "dev:lan": "next dev -H 0.0.0.0 -p 4000",
     "start:lan": "next build && next start -H 0.0.0.0 -p 4000"
   },

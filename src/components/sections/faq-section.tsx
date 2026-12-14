@@ -2,33 +2,42 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { faqs } from "@/lib/content";
+import { faqs, type Faq } from "@/lib/content";
 import { highlightBrand } from "@/lib/highlight-brand";
 import { Container, SectionHeading } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 
-/** Corte de la lista: mitad y mitad (con 8 preguntas quedan 4 y 4). */
-const half = Math.ceil(faqs.length / 2);
-
-export function FaqSection() {
+export function FaqSection({
+  items = faqs,
+  eyebrow = "Preguntas frecuentes",
+  title = (
+    <>
+      Resolvemos tus <span className="text-accent">dudas</span>
+    </>
+  ),
+  className = "py-24",
+}: {
+  items?: Faq[];
+  eyebrow?: string;
+  title?: React.ReactNode;
+  className?: string;
+}) {
   const [open, setOpen] = useState<number | null>(0);
+  /** Corte de la lista: mitad y mitad (con 8 preguntas quedan 4 y 4). */
+  const half = Math.ceil(items.length / 2);
 
   return (
-    <section className="py-24">
+    <section className={className}>
       <Container>
         <SectionHeading
-          eyebrow="Preguntas frecuentes"
-          title={
-            <>
-              Resolvemos tus <span className="text-accent">dudas</span>
-            </>
-          }
+          eyebrow={eyebrow}
+          title={title}
         />
         {/* Dos columnas: la lista de 8 preguntas en una sola fila era larguísima.
             Se parte a la mitad y cada mitad conserva su índice real, para que
             el acordeón siga abriendo una sola respuesta a la vez. */}
         <div className="mx-auto mt-12 grid max-w-5xl items-start gap-5 lg:grid-cols-2 lg:gap-7">
-          {[faqs.slice(0, half), faqs.slice(half)].map((col, c) => (
+          {[items.slice(0, half), items.slice(half)].map((col, c) => (
             <Reveal
               key={c}
               className="divide-y divide-border rounded-3xl border border-border bg-card/40"

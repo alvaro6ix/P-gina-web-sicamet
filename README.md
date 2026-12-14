@@ -33,6 +33,9 @@ npm run dev                  # http://localhost:3000
 | `GEMINI_API_KEY` | Clave de Google Gemini para el chatbot. https://aistudio.google.com/app/apikey |
 | `NEXT_PUBLIC_SITE_URL` | URL pública del sitio (metadata, sitemap, OG). **En producción debe ser el dominio real.** |
 | `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Clave de Web3Forms para los formularios de Contacto y Quejas. Define a qué buzón llegan. https://web3forms.com |
+| `NEXT_PUBLIC_GA_ID` | *(Opcional)* ID de Google Analytics 4 (`G-…`). Sin él no se carga analítica. |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | *(Opcional)* Códigos de Search Console y Bing. No hacen falta si se verifica por DNS. |
+| `GEMINI_MODEL` | *(Opcional)* Modelo del chatbot. Por defecto `gemini-2.5-flash`. |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | *(Opcional)* Token público de Mapbox para el mapa 3D de `/contacto`. Sin él, se usa un fallback de Google Maps. |
 
 ## Estructura
@@ -41,8 +44,11 @@ npm run dev                  # http://localhost:3000
 src/
 ├─ app/                     # Rutas (App Router)
 │  ├─ api/chat/             # Endpoint del chatbot (Gemini, con límite de uso)
-│  ├─ nosotros, servicios, acreditaciones, certificados, contacto,
-│  │  centro-de-quejas, aviso-de-privacidad
+│  ├─ servicios/[slug]      # Una página por servicio
+│  ├─ acreditaciones/[slug] # Una página por magnitud
+│  ├─ recursos/[slug]       # Guías (centro de conocimiento)
+│  ├─ nosotros, certificados, contacto, centro-de-quejas,
+│  │  aviso-de-privacidad
 │  ├─ sitemap.ts, robots.ts # SEO
 │  └─ layout.tsx, page.tsx
 ├─ components/
@@ -54,8 +60,14 @@ src/
 │  ├─ chatbot/  (widget del asistente con Gemini)
 │  ├─ seo/      (JSON-LD: Organization, LocalBusiness, FAQ, Breadcrumb)
 │  └─ ui/       (fancy-button, container, counter, reveal, icon…)
+├─ content/recursos/       # Texto de las guías, en MDX
 └─ lib/
    ├─ content.ts            # ⭐ Fuente única de contenido (editar aquí)
+   ├─ service-pages.ts      # Páginas de servicio
+   ├─ magnitudes.ts         # Páginas de magnitud
+   ├─ articles.ts           # Índice de las guías
+   ├─ bot-knowledge.ts      # Lo que sabe el chatbot
+   ├─ routes.ts             # Rutas y fechas del sitemap
    └─ rate-limit.ts         # Límite de uso del chatbot
 ```
 
@@ -64,6 +76,11 @@ src/
 - **Contenido** (servicios, acreditaciones, contactos, FAQ, datos de la empresa):
   edita `src/lib/content.ts`. Todo el sitio, el SEO y el chatbot leen de ahí.
 - **Paleta de colores y tema**: variables CSS en `src/app/globals.css`.
+- **Guía nueva**: crea `src/content/recursos/<slug>.mdx` y su ficha en
+  `src/lib/articles.ts`. Sitemap, `llms.txt` y chatbot se actualizan solos.
+- **Enseñarle al chatbot**: `npm run bot:repaso` muestra qué no supo responder;
+  la respuesta correcta se agrega en `src/lib/bot-knowledge.ts`.
+- **Fechas del sitemap**: al cambiar el contenido, actualiza `src/lib/routes.ts`.
 - **Videos**: deja el original en `assets/videos-originales/` (no se sube a git;
   respáldalo aparte) y corre `node scripts/process-videos.cjs` (requiere ffmpeg).
 - **Límites del chatbot**: `PER_IP` y `GLOBAL` en `src/app/api/chat/route.ts`.
@@ -78,9 +95,12 @@ src/
    - `NEXT_PUBLIC_SITE_URL=https://www.sicamet.mx` (clave para el SEO).
    - `GEMINI_API_KEY` (chatbot), `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`
      (formularios) y, opcional, `NEXT_PUBLIC_MAPBOX_TOKEN` (mapa 3D).
-3. **Logging del chatbot**: en producción migrar el registro de conversaciones
-   de `logs/*.jsonl` (FS efímero en Vercel) a una BD (Vercel KV/Postgres/Supabase).
-4. Tras el deploy: dar de alta el `sitemap.xml` en Google Search Console y Bing.
+3. Tras el deploy: verificar el dominio en Google Search Console y Bing Webmaster
+   Tools, enviar `sitemap.xml` y correr `npm run indexnow`.
+4. **Revisión técnica de las guías**: cuando alguien del laboratorio las lea,
+   llenar `reviewedBy` en `src/lib/articles.ts`.
+5. **Perfiles de terceros**: agregar en `site.profiles` (`content.ts`) la ficha de
+   ema, la de Vaisala y directorios donde aparezca SICAMET.
 
 > Ya hecho: 12 PDF de acreditaciones en `public/acreditaciones/`, imagen Open
 > Graph dinámica (`opengraph-image.tsx`), favicon (`icon.png`/`apple-icon.png`)
@@ -97,6 +117,7 @@ src/
 ## SEO / AEO / GEO
 
 - Metadata + Open Graph + Twitter Card en cada página.
-- JSON-LD: `Organization` + `LocalBusiness` (con geocoordenadas de Toluca),
-  `WebSite`, `FAQPage` (AEO) y `BreadcrumbList`.
-- `sitemap.xml` y `robots.txt` generados dinámicamente.
+- JSON-LD: `Service` por servicio y magnitud, `TechArticle` por guía, `Organization` + `LocalBusiness` (con geocoordenadas de Toluca),
+  `WebSite`, `FAQPage` por página (AEO) y `BreadcrumbList`.
+- `sitemap.xml`, `robots.txt` y `llms.txt` generados desde el contenido.
+- Redirecciones 308 desde las direcciones del WordPress anterior (`next.config.ts`).

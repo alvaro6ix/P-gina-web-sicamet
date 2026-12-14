@@ -34,6 +34,7 @@ export function pageMetadata({
   path,
   keywords,
   robots,
+  article,
 }: {
   /** Título corto de la página (el layout le añade « | SICAMET»). */
   title: string;
@@ -42,6 +43,8 @@ export function pageMetadata({
   path: string;
   keywords?: string[];
   robots?: Metadata["robots"];
+  /** Fechas (AAAA-MM-DD) si la página es un artículo. */
+  article?: { published: string; updated: string };
 }): Metadata {
   const fullTitle = `${title} | ${site.name}`;
   return {
@@ -51,7 +54,13 @@ export function pageMetadata({
     ...(robots ? { robots } : {}),
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      ...(article
+        ? {
+            type: "article" as const,
+            publishedTime: article.published,
+            modifiedTime: article.updated,
+          }
+        : { type: "website" as const }),
       locale: "es_MX",
       url: `${site.url}${path}`,
       siteName: site.name,

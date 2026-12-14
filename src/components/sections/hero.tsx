@@ -128,17 +128,17 @@ export function Hero() {
       <Container className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         {/* Texto */}
         <div className="hero-content">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="hero-badge inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-1.5 text-xs font-medium backdrop-blur">
-              <BadgeCheck className="h-4 w-4 text-success" />
-              Acreditado ISO/IEC 17025:2017 · {site.yearsExperience} años
-            </div>
-          </div>
-
-          <h1 className="hero-title mt-7 font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-[3.9rem] lg:text-7xl">
+          {/* El H1 abre con lo que la gente busca («laboratorio de calibración»)
+              y sigue con el eslogan. Antes era solo el eslogan, que no le decía
+              a Google de qué trata la página. */}
+          <h1 className="hero-title font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-[3.9rem] lg:text-7xl">
+            <span className="hero-badge mb-7 flex w-fit items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 font-sans text-[11px] font-medium sm:px-4 sm:text-xs leading-normal tracking-normal backdrop-blur">
+              <BadgeCheck className="h-4 w-4 shrink-0 text-success" aria-hidden />
+              Laboratorio de calibración acreditado ISO/IEC 17025
+            </span>{" "}
             <span className="block overflow-hidden">
               <span className="hero-line block">Metrología que</span>
-            </span>
+            </span>{" "}
             <span className="block overflow-hidden">
               <span className="hero-line block text-accent">mide la confianza</span>
             </span>

@@ -5,7 +5,10 @@ import {
   faqs,
   services,
   site,
+  type Faq,
 } from "@/lib/content";
+import type { Article } from "@/lib/articles";
+import { magnitudePath } from "@/lib/magnitudes";
 
 const ORG_ID = `${site.url}/#organization`;
 const SITE_ID = `${site.url}/#website`;
@@ -89,7 +92,7 @@ export function OrganizationJsonLd() {
       })),
     ],
     areaServed: { "@type": "Country", name: "México" },
-    sameAs: [site.social.facebook, site.social.linkedin],
+    sameAs: [site.social.facebook, site.social.linkedin, ...site.profiles],
     award: "Reconocimiento al Compromiso con la Acreditación (ema, a.c.)",
     // Credencial de acreditación — señal fuerte para GEO/AEO (hecho citable).
     hasCredential: {
@@ -121,9 +124,10 @@ export function OrganizationJsonLd() {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          "@id": `${site.url}/servicios#${s.slug}`,
+          "@id": `${site.url}/servicios/${s.slug}#servicio`,
           name: s.title,
           description: s.short,
+          url: `${site.url}/servicios/${s.slug}`,
         },
       })),
     },
@@ -132,8 +136,10 @@ export function OrganizationJsonLd() {
       itemOffered: {
         "@type": "Service",
         serviceType: "Calibración acreditada",
+        "@id": `${site.url}${magnitudePath(a.code)}#servicio`,
         name: `Calibración ${a.magnitude} (${a.code})`,
         description: a.detail,
+        url: `${site.url}${magnitudePath(a.code)}`,
       },
     })),
   };
@@ -156,13 +162,19 @@ export function WebsiteJsonLd() {
 }
 
 /** FAQ — clave para AEO (que los motores de respuesta citen a SICAMET). */
-export function FaqJsonLd() {
+export function FaqJsonLd({
+  items = faqs,
+  path = "/",
+}: {
+  items?: Faq[];
+  path?: string;
+}) {
   const data = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": `${site.url}/#faq`,
+    "@id": `${site.url}${path}#faq`,
     inLanguage: "es-MX",
-    mainEntity: faqs.map((f) => ({
+    mainEntity: items.map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -241,11 +253,11 @@ export function ServicesJsonLd() {
       position: i + 1,
       item: {
         "@type": "Service",
-        "@id": `${site.url}/servicios#${s.slug}`,
+        "@id": `${site.url}/servicios/${s.slug}#servicio`,
         name: s.title,
         description: s.description,
         serviceType: s.title,
-        url: `${site.url}/servicios#${s.slug}`,
+        url: `${site.url}/servicios/${s.slug}`,
         provider: { "@id": ORG_ID },
         areaServed: { "@type": "Country", name: "México" },
         availableChannel: {
@@ -284,7 +296,8 @@ export function AccreditationsJsonLd() {
       position: i + 1,
       item: {
         "@type": "Service",
-        "@id": `${site.url}/acreditaciones#${a.code}`,
+        "@id": `${site.url}${magnitudePath(a.code)}#servicio`,
+        url: `${site.url}${magnitudePath(a.code)}`,
         name: `Calibración acreditada — ${a.magnitude}`,
         alternateName: a.code,
         serviceType: "Calibración acreditada ISO/IEC 17025",
@@ -321,31 +334,99 @@ export function CertificatesPortalJsonLd() {
   return <JsonLd data={data} />;
 }
 
-/**
- * El proceso de servicio como `HowTo`. Google retiró el rich result, pero sigue
- * siendo de lo mejor que lee un LLM para responder "cómo es trabajar con
- * SICAMET" en pasos ordenados y correctos.
- */
-export function ProcessHowToJsonLd({
-  steps,
+/** Ficha `Service` de una página de servicio o de magnitud. */
+export function ServiceJsonLd({
+  path,
+  name,
+  description,
+  serviceType,
+  includes,
+  image,
+  pdf,
 }: {
-  steps: { title: string; text: string }[];
+  path: string;
+  name: string;
+  description: string;
+  serviceType: string;
+  includes: string[];
+  image?: string;
+  /** Certificado de acreditación, si la página es de una magnitud. */
+  pdf?: { code: string; url: string };
 }) {
   const data = {
     "@context": "https://schema.org",
-    "@type": "HowTo",
-    "@id": `${site.url}/#proceso`,
-    name: "Cómo es un servicio de calibración o calificación con SICAMET",
-    description:
-      "Proceso de cuatro etapas (diagnóstico, planeación, ejecución y certificación) con el que SICAMET asegura cumplimiento normativo y trazabilidad.",
+    "@type": "Service",
+    "@id": `${site.url}${path}#servicio`,
+    name,
+    description,
+    serviceType,
+    url: `${site.url}${path}`,
+    ...(image ? { image: `${site.url}${image}` } : {}),
+    provider: { "@id": ORG_ID },
+    areaServed: { "@type": "Country", name: "México" },
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: `${site.url}/contacto`,
+      servicePhone: e164(site.phones[0]),
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `Alcance: ${name}`,
+      itemListElement: includes.map((i) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: i },
+      })),
+    },
+    ...(pdf
+      ? {
+          subjectOf: {
+            "@type": "DigitalDocument",
+            name: `Certificado de acreditación ${pdf.code}`,
+            url: `${site.url}${pdf.url}`,
+            encodingFormat: "application/pdf",
+          },
+        }
+      : {}),
+  };
+  return <JsonLd data={data} />;
+}
+
+/**
+ * Artículo del centro de conocimiento. El autor es la organización; la persona
+ * que revisa solo aparece si `reviewedBy` está definido (ver lib/articles.ts).
+ */
+export function ArticleJsonLd({ article }: { article: Article }) {
+  const url = `${site.url}/recursos/${article.slug}`;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": `${url}#articulo`,
+    headline: article.title,
+    description: article.description,
+    abstract: article.answer,
+    articleSection: article.category,
+    keywords: article.keywords.join(", "),
     inLanguage: "es-MX",
-    totalTime: "P10D",
-    step: steps.map((s, i) => ({
-      "@type": "HowToStep",
-      position: i + 1,
-      name: s.title,
-      text: s.text,
-      url: `${site.url}/#proceso`,
+    datePublished: article.published,
+    dateModified: article.updated,
+    image: `${site.url}/opengraph-image`,
+    mainEntityOfPage: { "@id": `${url}#webpage` },
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    ...(article.reviewedBy
+      ? {
+          editor: {
+            "@type": "Person",
+            name: article.reviewedBy.name,
+            jobTitle: article.reviewedBy.role,
+            worksFor: { "@id": ORG_ID },
+          },
+        }
+      : {}),
+    citation: article.sources.map((s) => ({
+      "@type": "CreativeWork",
+      name: s.label,
+      url: s.url,
     })),
   };
   return <JsonLd data={data} />;

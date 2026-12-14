@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import type { CSSProperties } from "react";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { services } from "@/lib/content";
+import { servicePages } from "@/lib/service-pages";
 import { highlightBrand } from "@/lib/highlight-brand";
 import { PageHero } from "@/components/layout/page-hero";
 import { Container } from "@/components/ui/container";
@@ -24,8 +26,13 @@ const SERVICE_IMGS: Record<string, string[]> = {
 };
 const DEFAULT_IMGS = ["/img/laboratorio.webp"];
 
+/** Páginas que no son uno de los 4 servicios base. */
+const especializados = servicePages.filter(
+  (p) => !services.some((s) => s.slug === p.slug),
+);
+
 export const metadata: Metadata = pageMetadata({
-  title: "Servicios",
+  title: "Servicios de calibración y calificación",
   description:
     "Servicios de calibración acreditada ISO/IEC 17025, calificación de áreas y equipos (DQ/IQ/OQ/PQ), consultoría, capacitación y soporte Vaisala.",
   path: "/servicios",
@@ -64,7 +71,7 @@ export default function ServiciosPage() {
         eyebrow="Lo que hacemos"
         title={
           <>
-            Servicios de metrología de{" "}
+            Servicios de calibración y calificación de{" "}
             <span className="text-accent">extremo a extremo</span>
           </>
         }
@@ -92,7 +99,9 @@ export default function ServiciosPage() {
                       <Icon name={s.icon} className="h-5 w-5" />
                     </span>
                     <h2 className="font-display text-xl font-bold leading-tight sm:text-2xl">
-                      {s.title}
+                      <Link href={`/servicios/${s.slug}`} className="hover:text-brand">
+                        {s.title}
+                      </Link>
                     </h2>
                   </div>
                   <p
@@ -119,6 +128,13 @@ export default function ServiciosPage() {
                       </li>
                     ))}
                   </ul>
+                  <Link
+                    href={`/servicios/${s.slug}`}
+                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
+                  >
+                    Conocer {s.title}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
                 </div>
 
                 {/* Foto del servicio (más compacta, tilt 3D + Ken Burns) */}
@@ -140,6 +156,37 @@ export default function ServiciosPage() {
           </section>
         ))}
       </div>
+
+      {/* Servicios específicos: los que la gente busca por su nombre. */}
+      <section className="py-12">
+        <Container>
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Servicios especializados
+          </h2>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {especializados.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  href={`/servicios/${s.slug}`}
+                  className="group flex h-full items-center gap-4 rounded-3xl border border-border bg-card/50 p-6 transition-colors hover:border-brand/50"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand ring-1 ring-border">
+                    <Icon name={s.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-semibold">{s.name}</span>
+                    <span className="mt-1 block text-sm text-muted">{s.short}</span>
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-brand transition-transform group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
     </>
   );
 }

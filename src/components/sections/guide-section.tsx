@@ -60,7 +60,7 @@ const intents: Intent[] = [
     ],
     ctas: [
       { label: "Cotizar calibración", href: "/contacto", primary: true },
-      { label: "Ver el servicio", href: "/servicios#calibracion" },
+      { label: "Ver el servicio", href: "/servicios/calibracion" },
     ],
   },
   {
@@ -77,7 +77,7 @@ const intents: Intent[] = [
     ],
     ctas: [
       { label: "Solicitar calificación", href: "/contacto", primary: true },
-      { label: "Ver el servicio", href: "/servicios#calificacion" },
+      { label: "Ver el servicio", href: "/servicios/calificacion" },
     ],
   },
   {
@@ -94,7 +94,7 @@ const intents: Intent[] = [
     ],
     ctas: [
       { label: "Solicitar soporte Vaisala", href: "/contacto", primary: true },
-      { label: "Conocer el partnership", href: "/servicios#vaisala" },
+      { label: "Conocer el partnership", href: "/servicios/vaisala" },
     ],
   },
   {
@@ -111,7 +111,7 @@ const intents: Intent[] = [
     ],
     ctas: [
       { label: "Quiero capacitación", href: "/contacto", primary: true },
-      { label: "Ver el servicio", href: "/servicios#consultoria" },
+      { label: "Ver el servicio", href: "/servicios/consultoria" },
     ],
   },
 ];

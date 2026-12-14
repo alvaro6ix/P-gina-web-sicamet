@@ -570,7 +570,16 @@ body {
    al hacer scroll y se re-anima al volver (estilo Apple).
    El stagger se controla con --reveal-delay (inline por índice).
    =========================================================== */
-[data-reveal] {
+/* El preloader solo se ve si hay JavaScript que pueda quitarlo y si el script
+   del <head> no pidió saltarlo (ver preloader-init.ts). */
+html:not(.js) .preloader,
+html.sin-preloader .preloader {
+  display: none;
+}
+
+/* `.js`: sin JavaScript nadie marcaría [data-in] y el contenido quedaría
+   invisible para siempre. Mismo criterio que [data-heading-reveal]. */
+.js [data-reveal] {
   opacity: 0;
   /* Movimiento notorio con 'transform'. Tailwind v4 usa las propiedades
      'translate'/'scale' para sus hover, así que 'transform' queda libre y
@@ -591,14 +600,14 @@ body {
     background-color 0.25s ease 0s;
   will-change: opacity, transform, filter;
 }
-[data-reveal][data-in] {
+.js [data-reveal][data-in] {
   opacity: 1;
   transform: none;
   filter: blur(0);
 }
 /* Variante para FOTOS: se develan con un "wipe" hacia arriba + zoom suave
    (efecto distinto al slide general). Usar: data-reveal + class reveal-photo. */
-[data-reveal].reveal-photo {
+.js [data-reveal].reveal-photo {
   opacity: 0;
   transform: none;
   filter: none;
@@ -609,14 +618,15 @@ body {
     scale 1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
     clip-path 1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
 }
-[data-reveal].reveal-photo[data-in] {
+.js [data-reveal].reveal-photo[data-in] {
   opacity: 1;
   scale: 1;
   clip-path: inset(0 0% 0% 0%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  .js [data-reveal],
+  .js [data-reveal].reveal-photo {
     opacity: 1;
     transform: none;
     filter: none;

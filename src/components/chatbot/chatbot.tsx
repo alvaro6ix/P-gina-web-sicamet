@@ -3,6 +3,7 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   Bot,
   FileCheck2,
   Mail,
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { WhatsappGlyph } from "@/components/ui/whatsapp-glyph";
 
 type ChatAction = {
-  type: "whatsapp" | "maps" | "call" | "email" | "certificados";
+  type: "whatsapp" | "maps" | "call" | "email" | "certificados" | "pagina";
   label: string;
   href: string;
 };
@@ -34,6 +35,7 @@ const ACTION_ICON: Record<
   call: Phone,
   email: Mail,
   certificados: FileCheck2,
+  pagina: ArrowRight,
 };
 
 const SUGGESTIONS = [
@@ -65,6 +67,7 @@ export function Chatbot() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -81,9 +84,12 @@ export function Chatbot() {
    */
   useEffect(() => {
     if (open) {
+      wasOpen.current = true;
       inputRef.current?.focus();
       return;
     }
+    // Primera carga: nadie lo ha abierto, así que no se toca el foco.
+    if (!wasOpen.current) return;
     // Al cerrar solo devolvemos el foco si el chat lo tenia; si el usuario ya
     // se movio a otra parte de la pagina, no se lo arrebatamos.
     const el = document.activeElement;
@@ -252,7 +258,7 @@ export function Chatbot() {
                         : "rounded-bl-sm bg-card text-foreground ring-1 ring-border",
                     )}
                   >
-                    <span>{m.text}</span>
+                    <span className="whitespace-pre-line">{m.text}</span>
                     {m.actions && m.actions.length > 0 && (
                       <div className="flex flex-wrap gap-2 pt-0.5">
                         {m.actions.map((a) => {
@@ -261,8 +267,9 @@ export function Chatbot() {
                             <a
                               key={a.type}
                               href={a.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              {...(a.type === "pagina"
+                                ? {}
+                                : { target: "_blank", rel: "noopener noreferrer" })}
                               className={cn(
                                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                                 a.type === "whatsapp"

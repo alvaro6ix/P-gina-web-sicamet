@@ -5,12 +5,12 @@ import { Container, SectionHeading } from "@/components/ui/container";
 import { Instrument } from "@/components/metrology/instruments";
 
 const nodes = [
-  { key: "temperature", name: "Temperatura" },
-  { key: "pressure", name: "Presión" },
-  { key: "mass", name: "Masa" },
-  { key: "humidity", name: "Humedad" },
-  { key: "flow", name: "Flujo" },
-  { key: "electrical", name: "Eléctrica" },
+  { key: "temperature", name: "Temperatura", slug: "temperatura" },
+  { key: "pressure", name: "Presión", slug: "presion" },
+  { key: "mass", name: "Masa", slug: "masa" },
+  { key: "humidity", name: "Humedad", slug: "humedad" },
+  { key: "flow", name: "Flujo", slug: "flujo" },
+  { key: "electrical", name: "Eléctrica", slug: "electrica" },
 ];
 
 /** Conector con flujo animado (horizontal en desktop, vertical en móvil). */
@@ -73,9 +73,10 @@ export function MagnitudesSection() {
             </p>
             <div className="mt-4 grid grid-cols-3 gap-3">
               {nodes.map((n) => (
-                <div
+                <Link
                   key={n.key}
-                  className="group flex flex-col items-center rounded-2xl border border-border bg-card-soft p-2 text-center"
+                  href={`/acreditaciones/${n.slug}`}
+                  className="group flex flex-col items-center rounded-2xl border border-border bg-card-soft p-2 text-center transition-colors hover:border-brand/50"
                 >
                   <div className="h-14 w-14 transition-transform duration-500 group-hover:scale-110">
                     <Instrument name={n.key} />
@@ -83,7 +84,7 @@ export function MagnitudesSection() {
                   <span className="mt-1 text-[10px] font-medium text-muted">
                     {n.name}
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
             <p className="mt-3 text-center text-xs text-muted">

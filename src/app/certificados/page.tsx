@@ -26,10 +26,10 @@ import {
 } from "@/components/seo/json-ld";
 
 const DESCRIPTION =
-  "Consulta y descarga tus certificados de calibración SICAMET en línea: descarga por lotes en ZIP, PDF y XML, alertas de vigencia y filtros por Orden de Servicio, magnitud y razón social.";
+  "Consulta y descarga tus certificados de calibración SICAMET en línea: PDF, XML o lotes en ZIP, alertas de vigencia y filtros por orden de servicio.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Portal de Certificados",
+  title: "Portal de certificados de calibración",
   description: DESCRIPTION,
   path: "/certificados",
   keywords: [
