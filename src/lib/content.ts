@@ -30,6 +30,8 @@ export const site = {
     geo: { lat: 19.2760614, lng: -99.6545903 },
     /** Enlace verificado a la ficha de Google Maps de SICAMET. */
     mapsUrl: "https://maps.app.goo.gl/ompjUCAdxK4XGxab7",
+    /** ID (CID) de la ficha de Google Maps: el mapa insertado muestra la ficha, no solo un punto. */
+    mapsCid: "1046963456580994430",
   },
   social: {
     facebook: "https://www.facebook.com/sicamet",

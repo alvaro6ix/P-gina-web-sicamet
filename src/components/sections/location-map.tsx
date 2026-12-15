@@ -164,7 +164,7 @@ export function LocationMap() {
     applyLightPreset(map);
   }, [theme]);
 
-  const embedSrc = `https://www.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+  const embedSrc = `https://www.google.com/maps?cid=${site.address.mapsCid}&z=16&output=embed`;
 
   return (
     <div className="cyber-map h-[480px] sm:h-[560px]">
